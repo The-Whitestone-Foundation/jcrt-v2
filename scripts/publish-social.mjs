@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { setTimeout } from "node:timers/promises";
 
 import standardSite from "../_data/standardSite.js";
 import { parseFrontMatter } from "./lib/frontmatter.mjs";
@@ -108,11 +109,22 @@ function readState() {
 }
 
 async function requestJson(url, options) {
-	const response = await fetch(url, options);
-	const body = await response.text();
-	const data = body ? JSON.parse(body) : {};
-	if (!response.ok) throw new Error(`${url} failed (${response.status}): ${data.error || data.message || body}`);
-	return data;
+	for (let attempt = 0; ; attempt += 1) {
+		const response = await fetch(url, options);
+		const body = await response.text();
+		if (response.status >= 500 && response.status <= 599 && attempt < 2) {
+			await setTimeout(1000 * 2 ** attempt);
+			continue;
+		}
+		let data;
+		try {
+			data = body ? JSON.parse(body) : {};
+		} catch {
+			throw new Error(`${url} failed (${response.status}): non-JSON response: ${body.slice(0, 300)}`);
+		}
+		if (!response.ok) throw new Error(`${url} failed (${response.status}): ${data?.error || data?.message || body.slice(0, 300)}`);
+		return data;
+	}
 }
 
 async function publishMastodon(post) {
@@ -183,7 +195,7 @@ async function main() {
 	if (errors.length) throw new AggregateError(errors, errors.map((error) => error.message).join("\n"));
 }
 
-function selfTest() {
+async function selfTest() {
 	const recent = { title: "é".repeat(400), path: "/blog/example/", publishedAt: new Date().toISOString() };
 	const recentPost = formatPost(recent);
 	assert.equal(length(recentPost.text), LIMIT);
@@ -208,10 +220,43 @@ function selfTest() {
 	assert.deepEqual(matched.map((document) => document.path), [theory.path]);
 	assert.deepEqual(freshDocuments([theoryFile], new Set([`${SITE_URL}${theory.path}`])), []);
 	console.log(`[social] fresh match: ${formatPost(matched[0]).text}`);
+
+	const originalFetch = globalThis.fetch;
+	try {
+		const url = "https://example.test/statuses";
+		const options = { method: "POST", headers: { "idempotency-key": "same-post" }, body: "status=test" };
+		let calls = 0;
+		globalThis.fetch = async (requestedUrl, requestedOptions) => {
+			assert.equal(requestedUrl, url);
+			assert.equal(requestedOptions, options);
+			calls += 1;
+			return calls < 3
+				? new Response("<!DOCTYPE html>Bad Gateway", { status: 502 })
+				: Response.json({ id: "published" });
+		};
+		assert.deepEqual(await requestJson(url, options), { id: "published" });
+		assert.equal(calls, 3);
+		for (const [status, body, message, expectedCalls] of [
+			[503, "<!DOCTYPE html>Unavailable", /failed \(503\): non-JSON response: <!DOCTYPE html>Unavailable/, 3],
+			[401, '{"error":"Unauthorized"}', /failed \(401\): Unauthorized/, 1],
+			[403, "<html>Forbidden</html>", /failed \(403\): non-JSON response:/, 1],
+			[200, "<html>Unexpected page</html>", /failed \(200\): non-JSON response:/, 1],
+		]) {
+			calls = 0;
+			globalThis.fetch = async () => {
+				calls += 1;
+				return new Response(body, { status });
+			};
+			await assert.rejects(requestJson(url, options), message);
+			assert.equal(calls, expectedCalls);
+		}
+	} finally {
+		globalThis.fetch = originalFetch;
+	}
 	console.log("Social publishing checks passed.");
 }
 
-if (process.argv.includes("--test")) selfTest();
+if (process.argv.includes("--test")) await selfTest();
 else main().catch((error) => {
 	console.error(error);
 	process.exitCode = 1;
