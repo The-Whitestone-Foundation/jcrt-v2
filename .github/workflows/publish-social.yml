@@ -31,7 +31,7 @@ jobs:
           cache: npm
 
       - name: Restore publication state
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .social-publish-state.json
           key: social-publish-${{ github.run_id }}
@@ -62,7 +62,7 @@ jobs:
 
       - name: Save publication state
         if: always() && hashFiles('.social-publish-state.json') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .social-publish-state.json
           key: social-publish-${{ github.run_id }}

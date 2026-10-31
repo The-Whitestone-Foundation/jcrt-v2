@@ -120,10 +120,12 @@ async function requestJson(url, options) {
 		try {
 			data = body ? JSON.parse(body) : {};
 		} catch {
-			throw new Error(`${url} failed (${response.status}): non-JSON response: ${body.slice(0, 300)}`);
+			data = null;
 		}
-		if (!response.ok) throw new Error(`${url} failed (${response.status}): ${data?.error || data?.message || body.slice(0, 300)}`);
-		return data;
+		if (response.ok && data) return data;
+		const detail = data ? data.error || data.message || body.slice(0, 300) : `non-JSON response: ${body.slice(0, 300)}`;
+		// A 5xx that outlasts the retries is the server's outage, not ours; main() leaves the item queued.
+		throw Object.assign(new Error(`${url} failed (${response.status}): ${detail}`), { transient: response.status >= 500 });
 	}
 }
 
@@ -187,12 +189,17 @@ async function main() {
 				state[name].push(post.url);
 				console.log(`[social] ${name}: ${post.text}`);
 			} catch (error) {
-				errors.push(new Error(`${name}: ${error.message}`));
+				errors.push(Object.assign(new Error(`${name}: ${error.message}`), { transient: error.transient }));
 			}
 		}
 	}
 	fs.writeFileSync(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
-	if (errors.length) throw new AggregateError(errors, errors.map((error) => error.message).join("\n"));
+	// The unpublished item stays out of state, so the next scheduled run retries it.
+	for (const error of errors.filter((error) => error.transient)) {
+		console.log(`::warning::${error.message.split("\n")[0]} (will retry next run)`);
+	}
+	const fatal = errors.filter((error) => !error.transient);
+	if (fatal.length) throw new AggregateError(fatal, fatal.map((error) => error.message).join("\n"));
 }
 
 async function selfTest() {
@@ -247,7 +254,7 @@ async function selfTest() {
 				calls += 1;
 				return new Response(body, { status });
 			};
-			await assert.rejects(requestJson(url, options), message);
+			await assert.rejects(requestJson(url, options), (error) => message.test(error.message) && error.transient === status >= 500);
 			assert.equal(calls, expectedCalls);
 		}
 	} finally {
