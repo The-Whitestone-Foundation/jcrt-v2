@@ -30,6 +30,14 @@ test("keeps the three OAI URLs distinct and canonical", async () => {
 		assert.equal(primo.headers.get("content-type"), "application/xml; charset=UTF-8");
 		assert.match(xml, /<ListRecords>/);
 		assert.doesNotMatch(xml, /<OAI-PMH/);
+
+		const oai = await handleOaiRequest(
+			new Request("https://jcrt.org/oai?verb=Identify"),
+			context,
+		);
+		const oaiXml = await oai.text();
+		assert.equal(oai.status, 200);
+		assert.doesNotMatch(oaiXml, /<\?xml-stylesheet/);
 	} finally {
 		globalThis.fetch = originalFetch;
 	}

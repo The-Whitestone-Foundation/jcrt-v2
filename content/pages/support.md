@@ -2,6 +2,7 @@
 nanoid: "3mSlF1G"
 title: Support JCRT
 description: Support the Journal for Cultural and Religious Theory, the oldest born-digital open access academic journal in religious studies.
+permalink: /support/
 ---
 
 # Support the Journal for Cultural and Religious Theory

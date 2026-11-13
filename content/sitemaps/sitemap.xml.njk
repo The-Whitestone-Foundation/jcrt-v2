@@ -5,7 +5,6 @@ eleventyExcludeFromCollections: true
 # To remove a page from the sitemap add this into frontmatter: sitemapIgnore: true
 ---
 <?xml version="1.0" encoding="utf-8"?>
-<?xml-stylesheet type="text/xsl" href="/sitemaps/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	{% set baseUrl = sitemapBaseUrl or metadata.url or (site and site.url) or "" %}
 	{% set defaultLastmod = page.inputPath | lastModifiedDate %}

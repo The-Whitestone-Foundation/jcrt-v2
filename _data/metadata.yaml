@@ -113,6 +113,8 @@ sidebar:
         url: /search/
       - nav: Submissions
         url: /submissions/
+      - nav: Support
+        url: /support/
 
   info: 
     sections:

@@ -8,7 +8,6 @@ eleventyExcludeFromCollections: true
     sets eleventyExcludeFromCollections, so every collections.all sweep misses them.
     Built directly from tagIndex, the same way keywords/keywords-sitemap.xml.njk is. -#}
 <?xml version="1.0" encoding="utf-8"?>
-<?xml-stylesheet type="text/xsl" href="/sitemaps/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	{% set baseUrl = sitemapBaseUrl or metadata.url or (site and site.url) or "" %}
 	{# Tag index page #}
