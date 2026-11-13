@@ -79,6 +79,9 @@ navbar:
    - title: Follow Our Mastodon
      icon: fa-brands fa-mastodon
      url: https://mastodon.social/@jcrt
+   - title: Support JCRT
+     icon: fa-solid fa-tip-jar
+     url: https://givebutter.com/whitestone
    - title: RSS
      icon: fa-solid fa-rss
      url: /feed/feed.xml
