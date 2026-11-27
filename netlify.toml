@@ -24,6 +24,14 @@
   status = 301
   force = true
 
+# /metadata-sitemap.xml was retired 2026-09-22 (599d4ca16); its files.jcrt.org/metadata/*
+# entries now live in the CDN's own sitemaps. Search engines still request it.
+[[redirects]]
+  from = "/metadata-sitemap.xml"
+  to = "/sitemap.xml"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "http://jcrt.org/oai"
   to = "https://jcrt.org/oai"
