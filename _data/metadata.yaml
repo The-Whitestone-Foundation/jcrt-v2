@@ -62,6 +62,8 @@ metasocial:
   facebook: https://www.facebook.com/religioustheory
   twitteruser: "@JourCulRelTheor"
   twitter: https://x.com/jourculreltheor
+  mastodon: "@jcrt@mastodon.social"
+  fediverse: "@whitestone@beep.town"
 
 navbar: 
  title: JCRT
@@ -136,6 +138,30 @@ sidebar:
       - title: "Contact Us"
         icon: fa-solid fa-envelope
         url: "/contact/"
+    social:
+      - title: "JCRT on Facebook"
+        icon: fa-brands fa-facebook
+        url: "https://www.facebook.com/religioustheory"
+      - title: "JCRT on X"
+        icon: fa-brands fa-x-twitter
+        url: "https://x.com/jourculreltheor"
+      - title: "JCRT on Instagram"
+        icon: fa-brands fa-instagram
+        url: "https://www.instagram.com/JCRT_DU1"
+      - title: "JCRT on Bluesky"
+        icon: fa-brands fa-bluesky
+        url: "https://bsky.app/profile/jcrt.org"
+      - title: "JCRT on Mastodon"
+        icon: fa-brands fa-mastodon
+        url: "https://mastodon.social/@jcrt"
+        me: true
+      - title: "Whitestone on the Fediverse"
+        icon: fa-brands fa-fediverse
+        url: "https://beep.town/@whitestone"
+        me: true
+      - title: "Whitestone Publications on YouTube"
+        icon: fa-brands fa-youtube
+        url: "https://www.youtube.com/@whitestonepublications6661"
 #     - title: "0000000"
 #       icon: fa-solid fa-phone
 #       url: "tel:000000"

@@ -70,6 +70,9 @@
 </p>
 {% for c in metadata.sidebar.contact.list %}<p class="mb-3">
 <svg class="icon-svg me-3 text-primary" aria-hidden="true"><use href="#{{c.icon | iconId}}"/></svg>{% if c.url %}<a href="{{c.url}}">{{c.title}}</a>{% else %}{{c.title}}{% endif %}</p><hr/>{% endfor %}
+<ul class="sidebar-social">
+{% for s in metadata.sidebar.contact.social %}<li><a href="{{s.url}}" title="{{s.title}}" aria-label="{{s.title}}" target="_blank" rel="{% if s.me %}me {% endif %}noopener"><svg class="icon-svg" aria-hidden="true"><use href="#{{s.icon | iconId}}"/></svg></a></li>{% endfor %}
+</ul>
 </div>
 			
 <div class="mt-5">

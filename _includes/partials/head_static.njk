@@ -4,7 +4,8 @@
    and reused across every page — same contract as `partials/sidebar.njk`.
    If you add a per-page variable here, the memoization will serve stale markup. #}
 <meta name="google-site-verification" content="33E9a_M2MWSVam1d-zfE3tZccePntrgR1LKqc8Csoww" />
-<meta name="fediverse:creator" content="@jcrt@mastodon.social">
+<meta name="fediverse:creator" content="{{ metadata.metasocial.mastodon }}">
+<meta name="fediverse:creator" content="{{ metadata.metasocial.fediverse }}">
 <meta name="theme-color" content="#b42318" />
 <meta content="{{ metadata.title }}" property="og:site_name" />
 <link rel="icon" type="image/x-icon" href="/favicon.ico" />

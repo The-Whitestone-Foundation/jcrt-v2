@@ -146,6 +146,8 @@ collections:
               - { name: "facebook", label: "Facebook URL", type: "string" }
               - { name: "twitteruser", label: "Twitter Username", type: "string" }
               - { name: "twitter", label: "Twitter URL", type: "string" }
+              - { name: "mastodon", label: "Mastodon Handle", type: "string" }
+              - { name: "fediverse", label: "Fediverse Handle", type: "string" }
           - name: "navbar"
             label: "Navbar Settings"
             type: "object"
@@ -198,6 +200,14 @@ collections:
                 fields:
                   - { name: "title", label: "Title", type: "string" }
                   - { name: "text", label: "Text", type: "text" }
+                  - name: "social"
+                    label: "Social Icons"
+                    type: "list"
+                    fields:
+                      - { name: "title", label: "Title", type: "string" }
+                      - { name: "icon", label: "Icon Class", type: "string" }
+                      - { name: "url", label: "URL", type: "string" }
+                      - { name: "me", label: "Verify with rel=me", type: "boolean" }
                   - name: "list"
                     label: "Contact List"
                     type: "list"

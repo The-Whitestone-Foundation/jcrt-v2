@@ -1172,6 +1172,10 @@ body.menu-open #sidebar-container {
 .small {font-size: 18px;}
 .smaller,.smalls {font-size: 16px;}
 .smallers {font-size: 14px;}
+.sidebar-social {display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0;}
+/* 24px tap target around icons that scale with the text and stop at 14px */
+.sidebar-social a {display: flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px;}
+.sidebar-social .icon-svg {width: min(1em, 14px); height: min(1em, 14px);}
 
 .img-zoom-container {
     position: relative;
