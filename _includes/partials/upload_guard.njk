@@ -1,0 +1,40 @@
+{# Client-side size guard for any form marked data-upload-guard. Formspree enforces its own
+   plan limit server-side; this exists so an oversized upload fails immediately with a
+   readable message instead of after a long upload that ends in an opaque rejection.
+   The form needs an element with class js-upload-error to show the message in. #}
+<script>
+  (function () {
+    var MAX_TOTAL_BYTES = 30 * 1024 * 1024;
+    document.querySelectorAll("form[data-upload-guard]").forEach(function (form) {
+      var errorBox = form.querySelector(".js-upload-error");
+      var fileInputs = form.querySelectorAll('input[type="file"]');
+
+      function validate() {
+        var total = 0;
+        fileInputs.forEach(function (input) {
+          for (var i = 0; i < input.files.length; i++) total += input.files[i].size;
+        });
+        if (total <= MAX_TOTAL_BYTES) {
+          errorBox.classList.add("d-none");
+          errorBox.textContent = "";
+          return true;
+        }
+        errorBox.textContent =
+          "Your attachments total " + (total / (1024 * 1024)).toFixed(1) +
+          " MB, over the 30 MB limit. Please attach smaller files, or email the editors with a file-sharing link.";
+        errorBox.classList.remove("d-none");
+        return false;
+      }
+
+      fileInputs.forEach(function (input) {
+        input.addEventListener("change", validate);
+      });
+      form.addEventListener("submit", function (event) {
+        if (!validate()) {
+          event.preventDefault();
+          errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    });
+  })();
+</script>

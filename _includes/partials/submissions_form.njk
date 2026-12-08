@@ -1,6 +1,6 @@
 {# Article submission form, posting to Formspree.
 
-   File uploads require a paid Formspree plan (Gold or above). On the free tier the
+   File uploads require a paid Formspree plan. On the free tier the
    submission still arrives but the attachment is dropped, so the mailto fallback below
    the form is deliberate, not decorative — it is the recovery path if uploads are off.
 
@@ -25,8 +25,12 @@
     action="https://formspree.io/f/{{ formspreeSubmissionsId }}"
     enctype="multipart/form-data"
     class="row g-2"
+    data-upload-guard
   >
     <input type="hidden" name="_subject" value="JCRT article submission">
+    {#- Tracking id, filled in by the script below; the editorial tracker keys on it and
+       authors quote it on /revisions/. -#}
+    <input type="hidden" name="submission_id" id="sub-id" value="">
     {#- Formspree's honeypot: bots fill it, humans never see it. -#}
     <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
     <div class="col-md-6">
@@ -52,15 +56,18 @@
         aria-describedby="sub-orcid-help">
       <div id="sub-orcid-help" class="form-text">iD only, e.g. 0009-0004-6725-8425.</div>
     </div>
+    {%- set issueSelectId = "sub-issue" %}
+    {%- include "partials/issue_select.njk" -%}
     <div class="col-md-8">
       <label for="sub-title" class="form-label">Article title</label>
       <input type="text" id="sub-title" name="article_title" class="form-control" maxlength="300" required>
     </div>
     <div class="col-md-4">
-      <label for="sub-type" class="form-label">Submission type</label>
+      <label for="sub-type" class="form-label">Article Type</label>
       <select id="sub-type" name="submission_type" class="form-select" required>
         <option value="Article">Article</option>
         <option value="Book review">Book review (solicited)</option>
+        <option value="Essay or blog post">Religious Theory essay / blog post</option>
         <option value="Special issue proposal">Special issue proposal</option>
       </select>
     </div>
@@ -80,7 +87,7 @@
       <input type="file" id="sub-cv" name="cv" class="form-control" accept=".pdf,.doc,.docx,.rtf" required>
     </div>
     <div class="col-12">
-      <label for="sub-manuscript" class="form-label">Manuscript</label>
+      <label for="sub-manuscript" class="form-label">Manuscript or proposal</label>
       <div class="form-text fst-italic mt-0 mb-1">
         PDF, Word, or RTF, named &ldquo;[LastName]_[FirstName]_[ManuscriptTitle]&rdquo;.
       </div>
@@ -96,7 +103,7 @@
         Attachments must total less than 30&nbsp;MB. For anything larger, email
         <a href="mailto:editor@jcrt.org?subject=JCRT%20Submission">editor@jcrt.org</a> with a file-sharing link.
       </p>
-      <div id="sub-upload-error" class="alert alert-danger mt-2 mb-0 d-none" role="alert" aria-live="polite"></div>
+      <div id="sub-upload-error" class="js-upload-error alert alert-danger mt-2 mb-0 d-none" role="alert" aria-live="polite"></div>
     </div>
     <div class="col-12">
       <div class="form-check">
@@ -118,44 +125,18 @@
 
 <script>
   (function () {
-    // Client-side size guard. Formspree enforces its own plan limit server-side; this
-    // exists so an oversized upload fails immediately with a readable message instead of
-    // after a long upload that ends in an opaque rejection.
-    var MAX_TOTAL_BYTES = 30 * 1024 * 1024;
     var form = document.querySelector('form[name="submissions"]');
     if (!form) return;
-    var errorBox = document.getElementById("sub-upload-error");
-    var fileInputs = form.querySelectorAll('input[type="file"]');
 
-    function totalBytes() {
-      var total = 0;
-      fileInputs.forEach(function (input) {
-        for (var i = 0; i < input.files.length; i++) total += input.files[i].size;
-      });
-      return total;
-    }
-
-    function formatMb(bytes) {
-      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
-    }
-
-    function validate() {
-      var total = totalBytes();
-      if (total <= MAX_TOTAL_BYTES) {
-        errorBox.classList.add("d-none");
-        errorBox.textContent = "";
-        return true;
-      }
-      errorBox.textContent =
-        "Your attachments total " + formatMb(total) +
-        ", over the 30 MB limit. Please attach smaller files, or email the editors with a file-sharing link.";
-      errorBox.classList.remove("d-none");
-      return false;
-    }
-
-    fileInputs.forEach(function (input) {
-      input.addEventListener("change", validate);
-    });
+    // Tracking id: 8 characters, uppercase letters and digits without the look-alikes
+    // 0/O and 1/I/L, so authors can retype it on /revisions/ without case or glyph errors.
+    // 31^8 ~ 8.5e11 ids, so a clash at a few hundred submissions a year is ~1e-7 odds.
+    var ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+    var bytes = crypto.getRandomValues(new Uint32Array(8));
+    var id = "";
+    for (var i = 0; i < bytes.length; i++) id += ALPHABET[bytes[i] % ALPHABET.length];
+    document.getElementById("sub-id").value = id;
+    form.querySelector('input[name="_subject"]').value = "JCRT submission [" + id + "]";
 
     // AI disclosure: 250-word cap. A browser maxlength counts characters, not words, so
     // the cap is enforced through setCustomValidity, which blocks submit natively.
@@ -182,11 +163,11 @@
       );
     });
 
-    form.addEventListener("submit", function (event) {
-      if (!validate()) {
-        event.preventDefault();
-        errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+    // Hand the id to /submission/thank-you/ (same origin) so the author sees it there.
+    form.addEventListener("submit", function () {
+      try { sessionStorage.setItem("jcrtSubmissionId", id); } catch (e) {}
     });
   })();
 </script>
+
+{% include "partials/upload_guard.njk" %}

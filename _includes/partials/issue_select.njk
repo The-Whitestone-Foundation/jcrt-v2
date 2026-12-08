@@ -1,0 +1,13 @@
+{#- "Under consideration for" dropdown, shared by the submissions and revisions forms.
+   Set `issueSelectId` before including. Options come from metadata.submission_issues;
+   the value is the bare issue number the editorial tracker sorts on. No blank lines:
+   this is included inside a form card rendered from Markdown. -#}
+<div class="col-12">
+  <label for="{{ issueSelectId }}" class="form-label">Under consideration for</label>
+  <select id="{{ issueSelectId }}" name="issue" class="form-select" required>
+    <option value="General Submission" selected>General Submission</option>
+    {%- for i in metadata.submission_issues %}
+    <option value="{{ i.issue }}">Issue {{ i.issue }}{% if i.theme %}: {{ i.theme }}{% endif %}</option>
+    {%- endfor %}
+  </select>
+</div>

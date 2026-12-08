@@ -15,6 +15,32 @@ formspree:
   submissions_id: "xqerkjjg"
   contact_id: "mrpgbrjj"
   newsletter_id: "mnpqnlwy"
+  # Create the revisions form in the Formspree dashboard (redirect: /revisions/thank-you/)
+  # and paste its id here. While empty, /revisions/ shows the email fallback instead.
+  revisions_id: ""
+# Issues offered in the "Under consideration for" dropdown on /submissions/ and /revisions/.
+# `issue` is the value the tracker sorts on; `theme` is optional and shown in the label.
+# Remove an issue once its call closes; add a theme when its CFP opens.
+submission_issues:
+  - issue: "25.3"
+    theme: "Populism"
+  - issue: "26.1"
+    theme: "Cognitive Warfare"
+  - issue: "26.2"
+    theme: "Spring conference"
+  - issue: "26.3"
+  - issue: "27.1"
+  - issue: "27.2"
+  - issue: "27.3"
+  - issue: "28.1"
+  - issue: "28.2"
+  - issue: "28.3"
+  - issue: "29.1"
+  - issue: "29.2"
+  - issue: "29.3"
+  - issue: "30.1"
+  - issue: "30.2"
+  - issue: "30.3"
 standard_site:
   enabled: true
   handle: "jcrt.org"

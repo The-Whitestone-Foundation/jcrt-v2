@@ -1,0 +1,97 @@
+{# Revised-manuscript form, posting to its own Formspree form so revisions land apart from
+   new submissions. The article ID is the tracking id issued by the submission form
+   (8 characters, uppercase letters and digits without 0/O/1/I/L).
+
+   Until metadata.formspree.revisions_id is set, the page shows the email route instead of
+   a form that would post nowhere.
+
+   No blank lines inside the form card: this partial is included from a Markdown page,
+   and markdown-it ends an HTML block at a blank line (see submissions_form.njk). #}
+<div class="p-4 shadow-sm jcrt-contact-card jcrt-contact-card--measure jcrt-submit-form my-4">
+  <p class="text-uppercase fw-bold text-primary mb-1 jcrt-contact-meta">Revisions</p>
+  <h2 class="serif fw-bold mb-2">Submit a Revised Manuscript</h2>
+  {%- if metadata.formspree.revisions_id %}
+  <p class="text-secondary small mb-3">
+    Use the article ID from your submission confirmation. If you have lost it, email
+    <a href="mailto:editor@jcrt.org?subject=JCRT%20Revision">editor@jcrt.org</a> with your name and article title.
+  </p>
+  <form
+    name="revisions"
+    method="POST"
+    action="https://formspree.io/f/{{ metadata.formspree.revisions_id }}"
+    enctype="multipart/form-data"
+    class="row g-2"
+    data-upload-guard
+  >
+    <input type="hidden" name="_subject" value="JCRT revision">
+    {#- Formspree's honeypot: bots fill it, humans never see it. -#}
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+    <div class="col-md-6">
+      <label for="rev-name" class="form-label">Name</label>
+      <input type="text" id="rev-name" name="name" class="form-control" autocomplete="name" required>
+    </div>
+    <div class="col-md-6">
+      <label for="rev-email" class="form-label">Email</label>
+      <input type="email" id="rev-email" name="email" class="form-control" autocomplete="email" required>
+    </div>
+    <div class="col-md-6">
+      <label for="rev-id" class="form-label">Article ID</label>
+      <input type="text" id="rev-id" name="article_id" class="form-control text-uppercase" autocomplete="off"
+        maxlength="8" placeholder="7KQ2MX9D" pattern="[2-9A-HJKMNP-Za-hjkmnp-z]{8}"
+        title="The 8-character article ID from your submission confirmation"
+        aria-describedby="rev-id-help" required>
+      <div id="rev-id-help" class="form-text">From your submission confirmation.</div>
+    </div>
+    {%- set issueSelectId = "rev-issue" %}
+    {%- include "partials/issue_select.njk" -%}
+    <div class="col-12">
+      <label for="rev-title" class="form-label">Revised title</label>
+      <input type="text" id="rev-title" name="revised_title" class="form-control" maxlength="300" required>
+    </div>
+    <div class="col-12">
+      <label for="rev-abstract" class="form-label">Revised abstract</label>
+      <textarea id="rev-abstract" name="revised_abstract" rows="6" class="form-control" required></textarea>
+    </div>
+    <div class="col-12">
+      <label for="rev-manuscript" class="form-label">Revised article</label>
+      <div class="form-text mt-0 mb-1">PDF, Word, or RTF.</div>
+      <input type="file" id="rev-manuscript" name="manuscript" class="form-control" accept=".pdf,.doc,.docx,.rtf" required>
+    </div>
+    <div class="col-12">
+      <p class="small text-secondary mb-0">
+        The file must be less than 30&nbsp;MB. For anything larger, email
+        <a href="mailto:editor@jcrt.org?subject=JCRT%20Revision">editor@jcrt.org</a> with a file-sharing link.
+      </p>
+      <div class="js-upload-error alert alert-danger mt-2 mb-0 d-none" role="alert" aria-live="polite"></div>
+    </div>
+    <div class="col-12 pt-1">
+      <button type="submit" class="btn btn-primary px-4 py-2 fw-bold text-uppercase" style="letter-spacing: 0.06em;">
+        Submit revision
+      </button>
+    </div>
+  </form>
+  {%- else %}
+  <p class="mb-0">
+    Email your revised manuscript to <a href="mailto:editor@jcrt.org?subject=JCRT%20Revision">editor@jcrt.org</a>,
+    with your article ID in the subject line.
+  </p>
+  {%- endif %}
+</div>
+
+{% if metadata.formspree.revisions_id %}
+<script>
+  (function () {
+    // Store the ID uppercase whatever was typed, and tag the notification email with it
+    // so the revision threads with the original submission in the shared inbox.
+    var form = document.querySelector('form[name="revisions"]');
+    var idField = document.getElementById("rev-id");
+    var subject = form.querySelector('input[name="_subject"]');
+    idField.addEventListener("input", function () {
+      idField.value = idField.value.toUpperCase().trim();
+      subject.value = "JCRT revision [" + idField.value + "]";
+    });
+  })();
+</script>
+
+{% include "partials/upload_guard.njk" %}
+{% endif %}

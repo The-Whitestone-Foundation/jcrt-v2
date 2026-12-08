@@ -344,6 +344,15 @@ collections:
             - {label: "Submissions", name: "submissions_id", widget: "string"}
             - {label: "Contact", name: "contact_id", widget: "string"}
             - {label: "Newsletter", name: "newsletter_id", widget: "string"}
+            - {label: "Revisions", name: "revisions_id", widget: "string", required: false, hint: "While empty, /revisions/ shows the email fallback"}
+        - label: "Submission Issues"
+          name: "submission_issues"
+          widget: "list"
+          collapsed: true
+          hint: "Issues offered under 'Under consideration for' on /submissions/ and /revisions/. Remove an issue once its call closes."
+          fields:
+            - {label: "Issue", name: "issue", widget: "string", hint: "e.g. 26.2"}
+            - {label: "Theme", name: "theme", widget: "string", required: false}
         - label: "Standard.site"
           name: "standard_site"
           widget: "object"
@@ -393,6 +402,8 @@ collections:
             - {label: "Facebook", name: "facebook", widget: "string", required: false}
             - {label: "Twitter User", name: "twitteruser", widget: "string", required: false}
             - {label: "Twitter", name: "twitter", widget: "string", required: false}
+            - {label: "Mastodon", name: "mastodon", widget: "string", required: false, hint: "e.g. @jcrt@mastodon.social"}
+            - {label: "Fediverse", name: "fediverse", widget: "string", required: false, hint: "e.g. @whitestone@beep.town"}
         - label: "Navbar"
           name: "navbar"
           widget: "object"
@@ -468,6 +479,14 @@ collections:
                     - {label: "Title", name: "title", widget: "string"}
                     - {label: "Icon (Font Awesome)", name: "icon", widget: "string"}
                     - {label: "URL", name: "url", widget: "string"}
+                - label: "Social Links"
+                  name: "social"
+                  widget: "list"
+                  fields:
+                    - {label: "Title", name: "title", widget: "string"}
+                    - {label: "Icon (Font Awesome)", name: "icon", widget: "string"}
+                    - {label: "URL", name: "url", widget: "string"}
+                    - {label: "rel=me", name: "me", widget: "boolean", required: false, hint: "Adds rel=\"me\" for Mastodon/fediverse verification"}
         - label: "Sidebar Footer"
           name: "sidebar_footer"
           widget: "object"
