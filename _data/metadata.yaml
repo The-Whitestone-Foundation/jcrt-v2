@@ -15,9 +15,7 @@ formspree:
   submissions_id: "xqerkjjg"
   contact_id: "mrpgbrjj"
   newsletter_id: "mnpqnlwy"
-  # Create the revisions form in the Formspree dashboard (redirect: /revisions/thank-you/)
-  # and paste its id here. While empty, /revisions/ shows the email fallback instead.
-  revisions_id: ""
+  revisions_id: "xwlbpjvr"
 # Issues offered in the "Under consideration for" dropdown on /submissions/ and /revisions/.
 # `issue` is the value the tracker sorts on; `theme` is optional and shown in the label.
 # Remove an issue once its call closes; add a theme when its CFP opens.
