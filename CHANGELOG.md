@@ -92,6 +92,14 @@ Round 3 (same day): under the 60-second Netlify build minute.
 - Measured on the 13:15 deploy: build command 28.2 s, deploy 10.6 s (650 files), "Netlify Build
   completed in 42.3s", 54.1 s end to end. One billed minute per deploy, down from two.
 
+## [00.04.91] — 2026-12-10
+chore: sync Standard.site ATProto records
+- Notes: chore: sync Standard.site ATProto records.
+
+## [00.04.90] — 2026-12-10
+profile updates
+- Notes: profile updates.
+
 ## [00.04.89] — 2026-12-10
 :rocket: 25.3
 - Notes: :rocket: 25.3.

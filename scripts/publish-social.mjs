@@ -10,6 +10,10 @@ import { documentPathFor } from "./lib/paths.mjs";
 const LIMIT = 298;
 const SITE_URL = "https://jcrt.org";
 const STATE_FILE = new URL("../.social-publish-state.json", import.meta.url);
+// Hand-written posts ({ date, url, bluesky, mastodon }), each sent on the first scheduled run on or after its
+// Central date, ahead of the #ICYMI backlog. Its url joins the state, so the automatic post never repeats it.
+const QUEUE_FILE = new URL("./social-queue.json", import.meta.url);
+const centralDay = (now) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(now);
 const CONTENT_PREFIXES = ["/archives/", "/blog/", "/religioustheory/posts/", "/religioustheory/live/"];
 const graphemeSegmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
 
@@ -42,6 +46,21 @@ function formatPost(document, now = new Date()) {
 	return { text, url };
 }
 
+// Mastodon gets its own wording (title, summary, link, tags) so it never mirrors the Bluesky post.
+function formatMastodonPost(document, now = new Date()) {
+	const url = `${SITE_URL}${document.path}`;
+	const old = now.getTime() - new Date(document.publishedAt).getTime() > 33 * 86_400_000;
+	const title = String(document.title).replace(/\s+/g, " ").trim();
+	const head = `${old ? "From the archive: " : "New: "}${title}`;
+	const tail = `${url}\n\n${old ? "#ICYMI " : ""}#ReligiousStudies #acrel`;
+	const room = 490 - length(head) - length(tail) - 4;
+	const summary = graphemes(String(document.description || "").replace(/\s+/g, " ").trim());
+	const blurb = summary.length <= room ? summary.join("") : room > 20 ? `${summary.slice(0, room - 1).join("")}…` : "";
+	const text = [head.length > 400 ? `${graphemes(head).slice(0, 399).join("")}…` : head, blurb, tail].filter(Boolean).join("\n\n");
+	assert(length(text) <= 500, "Mastodon post exceeds 500 characters.");
+	return { text, url };
+}
+
 function facets(text, url) {
 	const items = [
 		[url, { $type: "app.bsky.richtext.facet#link", uri: url }],
@@ -59,6 +78,28 @@ function facets(text, url) {
 			features: [feature],
 		};
 	});
+}
+
+// Links and hashtags anywhere in a hand-written post.
+function richFacets(text) {
+	const byte = (index) => Buffer.byteLength(text.slice(0, index));
+	const span = (match, feature) => ({
+		index: { byteStart: byte(match.index), byteEnd: byte(match.index + match[0].length) },
+		features: [feature],
+	});
+	return [
+		...[...text.matchAll(/https?:\/\/[^\s]+[^\s.,;:)]/g)].map((m) => span(m, { $type: "app.bsky.richtext.facet#link", uri: m[0] })),
+		...[...text.matchAll(/(?<=^|\s)#[\p{L}\p{N}_]+/gu)].map((m) => span(m, { $type: "app.bsky.richtext.facet#tag", tag: m[0].slice(1) })),
+	];
+}
+
+function readQueue() {
+	return fs.existsSync(QUEUE_FILE) ? JSON.parse(fs.readFileSync(QUEUE_FILE, "utf8")) : [];
+}
+
+function queuedPost(name, published, now = new Date()) {
+	const item = readQueue().find((entry) => entry.date <= centralDay(now) && !published.has(entry.url));
+	return item && { queued: true, url: item.url, text: item[name], facets: richFacets(item[name]) };
 }
 
 // Canonical site path for a repo-relative content file (the same rule every other script uses).
@@ -161,7 +202,7 @@ async function publishBluesky(post) {
 			record: {
 				$type: "app.bsky.feed.post",
 				text: post.text,
-				facets: facets(post.text, post.url),
+				facets: post.facets ?? facets(post.text, post.url),
 				langs: ["en"],
 				createdAt: new Date().toISOString(),
 			},
@@ -177,13 +218,14 @@ async function main() {
 	const errors = [];
 	for (const [name, publish] of [["mastodon", publishMastodon], ["bluesky", publishBluesky]]) {
 		const published = new Set(state[name]);
-		const documents = fresh ? freshDocuments(files, published) : [nextDocument(published)].filter(Boolean);
+		const due = fresh ? undefined : queuedPost(name, published);
+		const documents = due ? [due] : fresh ? freshDocuments(files, published) : [nextDocument(published)].filter(Boolean);
 		if (!documents.length) {
 			console.log(`[social] ${name}: nothing left to publish.`);
 			continue;
 		}
 		for (const document of documents) {
-			const post = formatPost(document);
+			const post = document.queued ? document : name === "mastodon" ? formatMastodonPost(document) : formatPost(document);
 			try {
 				await publish(post);
 				state[name].push(post.url);
@@ -211,10 +253,15 @@ async function selfTest() {
 	assert(oldPost.text.startsWith("#ICYMI "));
 	assert.equal(length(oldPost.text), LIMIT);
 	assert.equal(facets(recentPost.text, recentPost.url).at(-1).features[0].tag, "aarsbl");
+	for (const doc of [recent, { ...recent, description: "x ".repeat(400), publishedAt: "2000-01-01T00:00:00.000Z" }]) {
+		const toot = formatMastodonPost(doc);
+		assert(length(toot.text) <= 500 && toot.text.includes(toot.url) && toot.text !== formatPost(doc).text);
+	}
 	assert.match(stableTid(recentPost.url), /^[234567abcdefghijklmnopqrstuvwxyz]{13}$/);
 	const newest = nextDocument(new Set());
 	assert(newest && length(formatPost(newest).text) <= LIMIT);
 	console.log(`[social] next: ${formatPost(newest).text}`);
+	console.log(`[social] next on Mastodon:\n${formatMastodonPost(newest).text}`);
 
 	assert.equal(documentPathForFile("content/religioustheory/posts/hello.md"), "/religioustheory/posts/hello/");
 	assert.equal(documentPathForFile("content/religioustheory/live/hello.md"), "/religioustheory/live/hello/");
@@ -227,6 +274,23 @@ async function selfTest() {
 	assert.deepEqual(matched.map((document) => document.path), [theory.path]);
 	assert.deepEqual(freshDocuments([theoryFile], new Set([`${SITE_URL}${theory.path}`])), []);
 	console.log(`[social] fresh match: ${formatPost(matched[0]).text}`);
+
+	for (const item of readQueue()) {
+		assert.match(item.date, /^\d{4}-\d{2}-\d{2}$/);
+		assert(length(item.bluesky) <= 300 && length(item.mastodon) <= 500, `Queued post too long: ${item.url}`);
+		for (const text of [item.bluesky, item.mastodon]) {
+			const links = richFacets(text).filter((facet) => facet.features[0].uri).map((facet) => facet.features[0].uri);
+			assert(links.includes(item.url), `Queued post does not link ${item.url}`);
+		}
+	}
+	const day = readQueue()[0];
+	if (day) {
+		assert.equal(queuedPost("bluesky", new Set(), new Date(`${day.date}T13:17:00Z`)).url, day.url);
+		assert.equal(queuedPost("bluesky", new Set([day.url]), new Date(`${day.date}T13:17:00Z`))?.url, undefined);
+		assert.equal(queuedPost("bluesky", new Set(), new Date(`${day.date}T05:00:00Z`)), undefined, "posted before its Central date");
+	}
+	const sample = richFacets("é #acrel https://jcrt.org/x/\n\n#Populism");
+	assert.deepEqual(sample.map((facet) => facet.index.byteStart), [10, 3, 31]);
 
 	const originalFetch = globalThis.fetch;
 	try {
