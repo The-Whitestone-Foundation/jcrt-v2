@@ -11,6 +11,7 @@
  *      NOTIFY_EMAIL        where digest() goes (editor@)
  *      COPY_FILES          "true" to copy uploaded files into Drive (only if Formspree file URLs are fetchable)
  *      FROM_EMAIL          optional: send-as alias for author emails, if the owner is not editor@ itself
+ *      REPLY_TO            optional: where author replies go (editor@, so they land in Jelly)
  * 2. Run selfTest(), then setup() and authorise. setup() runs intake() every 10 minutes and digest()
  *    daily at 7; running it again replaces those triggers. onEdit needs no setup.
  * Tabs are read by header name: Manuscripts, Reviews, Issues (Issues "Drive folder" holds the folder URL).
@@ -21,7 +22,7 @@ const TYPES = { 'Essay or blog post': 'Essay/blog', 'Special issue proposal': 'S
 const DAY = 864e5;
 
 // Pure logic, covered by selfTest().
-function newId(rand) { let s = ''; for (let i = 0; i < 8; i++) s += ALPHABET[Math.floor(rand() * ALPHABET.length)]; return s; }
+function newId(rand = Math.random) { let s = ''; for (let i = 0; i < 8; i++) s += ALPHABET[Math.floor(rand() * ALPHABET.length)]; return s; }
 function uniqueId(ids, rand) { let id; do id = newId(rand); while (ids.has(id)); ids.add(id); return id; }
 function normId(v) { return String(v || '').trim().toUpperCase(); }
 function newSubmissions(raw, ids) {
@@ -71,7 +72,12 @@ function copyFiles(urls, folder, base) { // returns the URLs that failed
   });
 }
 function note(ms, r, failed) { if (failed.length) ms.set(r, 'Notes', [ms.get(r, 'Notes'), 'File copy failed, save from the Formspree email: ' + failed.join(' ')].filter(String).join('\n')); }
-function mail(to, subject, body) { const from = props().FROM_EMAIL; GmailApp.sendEmail(to, subject, body, from ? { from, name: 'JCRT Editors' } : { name: 'JCRT Editors' }); }
+function mail(to, subject, body) {
+  const p = props(), opts = { name: 'JCRT Editors' };
+  if (p.FROM_EMAIL) opts.from = p.FROM_EMAIL;
+  if (p.REPLY_TO) opts.replyTo = p.REPLY_TO;
+  GmailApp.sendEmail(to, subject, body, opts);
+}
 function fmt(d) { return d instanceof Date ? Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(d); }
 
 function intake() {

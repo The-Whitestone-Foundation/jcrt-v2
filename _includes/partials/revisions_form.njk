@@ -90,6 +90,10 @@
       idField.value = idField.value.toUpperCase().trim();
       subject.value = "JCRT revision [" + idField.value + "]";
     });
+    // Hand the ID to /revisions/thank-you/ (same origin) so the author sees it confirmed.
+    form.addEventListener("submit", function () {
+      try { sessionStorage.setItem("jcrtRevisionId", idField.value); } catch (e) {}
+    });
   })();
 </script>
 
