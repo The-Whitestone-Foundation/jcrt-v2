@@ -1,12 +1,13 @@
 ---
 nanoid: "G3eK_Nb"
+doi: "10.17613/9f2wb-fzg57"
 layout: archives.njk
 article_number: '03'
 volume: '25'
 issue: '3'
 season: Winter
 year: 2026
-pages: 342-357
+pages: 342-358
 title: 'Myths of Miatsum: Political Mythmaking and the Populism at Roots of the Nagorno-Karabakh Conflict'
 author: Kamal Makili-Aliyev
 affiliation: University of Gothenburg
@@ -37,6 +38,57 @@ keywords:
   - secession
   - irredentism
   - separatism
+subjects:
+  - label: 'Populism'
+    scheme: 'FAST'
+    identifier: 'fst01071658'
+    uri: 'https://id.worldcat.org/fast/1071658'
+    category: 'topical'
+  - label: 'Nationalism'
+    scheme: 'FAST'
+    identifier: 'fst01033832'
+    uri: 'https://id.worldcat.org/fast/1033832'
+    category: 'topical'
+  - label: 'Myth--Political aspects'
+    scheme: 'FAST'
+    identifier: 'fst01031682'
+    uri: 'https://id.worldcat.org/fast/1031682'
+    category: 'topical'
+  - label: 'Irredentism'
+    scheme: 'FAST'
+    identifier: 'fst00979486'
+    uri: 'https://id.worldcat.org/fast/979486'
+    category: 'topical'
+  - label: 'Nagorno-Karabakh Conflict (1988-1994)'
+    scheme: 'FAST'
+    identifier: 'fst01032175'
+    uri: 'https://id.worldcat.org/fast/1032175'
+    category: 'event'
+  - label: 'Barthes, Roland'
+    scheme: 'FAST'
+    identifier: 'fst00037338'
+    uri: 'https://id.worldcat.org/fast/37338'
+    category: 'personal'
+  - label: 'Laclau, Ernesto, 1935-2014'
+    scheme: 'FAST'
+    identifier: 'fst00095572'
+    uri: 'https://id.worldcat.org/fast/95572'
+    category: 'personal'
+  - label: 'Armenia'
+    scheme: 'FAST'
+    identifier: 'fst01206470'
+    uri: 'https://id.worldcat.org/fast/1206470'
+    category: 'geographic'
+  - label: 'Azerbaijan'
+    scheme: 'FAST'
+    identifier: 'fst01260665'
+    uri: 'https://id.worldcat.org/fast/1260665'
+    category: 'geographic'
+  - label: 'Soviet Union'
+    scheme: 'FAST'
+    identifier: 'fst01210281'
+    uri: 'https://id.worldcat.org/fast/1210281'
+    category: 'geographic'
 orcid: https://orcid.org/0000-0003-2252-4596
 abstract: |-
   This article examines the role of political mythmaking in the genesis of nationalist-populist mobilization, focusing on the Armenian Karabakh movement that emerged in the late Soviet period and culminated in the Nagorno-Karabakh conflict. Drawing on theories of political myth and semiotics developed by Roland Barthes and discourse-theoretical approaches to populism associated with Ernesto Laclau, the study argues that mythmaking was not merely rhetorical but constitutive of the movement’s political logic.
