@@ -11241,6 +11241,84 @@
       "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3mxeuqs4rj222",
       "lastPublished": "2026-10-08T22:41:39.042Z",
       "slug": "authors/david-roome/"
+    },
+    ".sequoia/content/archives-25-3-zajkovska.md": {
+      "contentHash": "208c4477c1a1dc8eabe6b33efdfcf445d44eb85519bfe4c89f83e0d77ec94927",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxk227y22",
+      "lastPublished": "2026-12-10T19:21:20.945Z",
+      "slug": "archives/25.3/zajkovska/"
+    },
+    ".sequoia/content/archives-25-3-stanowski.md": {
+      "contentHash": "5140e28caaf4595219e9cf3689ac1bb4ccc4258b48c2859414b1052e1bfa8534",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxk4igo2h",
+      "lastPublished": "2026-12-10T19:21:21.026Z",
+      "slug": "archives/25.3/stanowski/"
+    },
+    ".sequoia/content/archives-25-3-smith.md": {
+      "contentHash": "fa5a3dbec791db0c5b4e28ca581fcdbe880b217a872a6ed5f5dc7596e104ed1f",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxk6wig2l",
+      "lastPublished": "2026-12-10T19:21:21.107Z",
+      "slug": "archives/25.3/smith/"
+    },
+    ".sequoia/content/archives-25-3-peterson.md": {
+      "contentHash": "336cb76834e80f497ee35e30533530df632f28ee763f367f22820a8a4327e4ab",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkbfmp2l",
+      "lastPublished": "2026-12-10T19:21:21.188Z",
+      "slug": "archives/25.3/peterson/"
+    },
+    ".sequoia/content/archives-25-3-makili-aliyev.md": {
+      "contentHash": "0fd6d6536f34ac1547611bc367f0fcdff982b3daa5a2d59cce357dc962e055f9",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkdyme23",
+      "lastPublished": "2026-12-10T19:21:21.271Z",
+      "slug": "archives/25.3/makili-aliyev/"
+    },
+    ".sequoia/content/archives-25-3-donadio.md": {
+      "contentHash": "4dfd8effa71be394b735c985a3b39475df419b32c6a1c8af19406abe650828ff",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkgfpr2i",
+      "lastPublished": "2026-12-10T19:21:21.351Z",
+      "slug": "archives/25.3/donadio/"
+    },
+    ".sequoia/content/archives-25-3-caivano.md": {
+      "contentHash": "ce687b477d8b6f5dc6cb9489f0e24fd84d5ca8a37becd8ca9fd053d0f8a18b9d",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkiswd2l",
+      "lastPublished": "2026-12-10T19:21:21.427Z",
+      "slug": "archives/25.3/caivano/"
+    },
+    ".sequoia/content/authors-tomasz-lukasz-stanowski.md": {
+      "contentHash": "476b215b9966b2880810a3e5edaacaf673fa7f0c6524370b29d67b1e50a21a82",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkl63o2l",
+      "lastPublished": "2026-12-10T19:21:21.504Z",
+      "slug": "authors/tomasz-lukasz-stanowski/"
+    },
+    ".sequoia/content/authors-mariam-donadio.md": {
+      "contentHash": "c183ca00ba161c8ad260cdae216dd6b82896d48e3c2f38c8932a9b0bb204e3c6",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxknjcr26",
+      "lastPublished": "2026-12-10T19:21:21.583Z",
+      "slug": "authors/mariam-donadio/"
+    },
+    ".sequoia/content/authors-kamal-makili-aliyev.md": {
+      "contentHash": "6aae2be70151a98777a0e718b4d4504f3bbb5331597d7f3ccdc6747b997377c6",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkpwga22",
+      "lastPublished": "2026-12-10T19:21:21.662Z",
+      "slug": "authors/kamal-makili-aliyev/"
+    },
+    ".sequoia/content/authors-efimija-zajkovska.md": {
+      "contentHash": "ddbef489a78b23a568846a06e8ebf07bf79ccfeeca93b2307b97d69c4efac35e",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkscoc26",
+      "lastPublished": "2026-12-10T19:21:21.741Z",
+      "slug": "authors/efimija-zajkovska/"
+    },
+    ".sequoia/content/authors-dean-caivano.md": {
+      "contentHash": "c0fd231faf3e786433db819205e4e90520e62c5ade1bada9e807d1b133ca84e7",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkupqw2l",
+      "lastPublished": "2026-12-10T19:21:21.816Z",
+      "slug": "authors/dean-caivano/"
+    },
+    ".sequoia/content/authors-anna-peterson.md": {
+      "contentHash": "a3b909749c1265e79eeacff3885dff1d82a14bfdaec55927e05e95fff8063583",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkwy2d2l",
+      "lastPublished": "2026-12-10T19:21:21.892Z",
+      "slug": "authors/anna-peterson/"
     }
   },
   "publication": {
