@@ -71,7 +71,7 @@
 {% for aName in (authorName | splitAuthors) %}
 <meta property="article:author" content="{{ aName }}" />
 {% endfor %}
-{% if bib %}{% if bib.publicationDate %}<meta property="article:published_time" content="{{ bib.publicationDate }}" />{% endif %}{% else %}<meta property="article:published_time" content="{{ publishedDate }}" />{% endif %}
+{% if bib %}{% if bib.publicationDate and not bib.releaseDatePending %}<meta property="article:published_time" content="{{ bib.publicationDate }}" />{% endif %}{% else %}<meta property="article:published_time" content="{{ publishedDate }}" />{% endif %}
 {% if not bib %}<meta property="article:modified_time" content="{{ modifiedDate }}" />{% endif %}
 {% endif %}
 <meta property="og:type" content="{{ "article" if (isArchivesArticlePage or isBlogPost) else "website" }}" />

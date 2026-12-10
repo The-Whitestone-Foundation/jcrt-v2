@@ -1,6 +1,7 @@
 // Canonical URL paths for content files. Every script that maps content/**/*.md to a
 // site path (Standard.site records, Sequoia staging, ATProto front matter) must agree
 // byte-for-byte, so the rule lives here once.
+import fs from "node:fs";
 import path from "node:path";
 
 /** Issue-level pages that are not articles. */
@@ -8,6 +9,11 @@ export const NON_ARTICLE_SLUGS = new Set(["index", "bios", "author-bios", "table
 
 /** content/ subtrees that publish as Standard.site documents. */
 export const DOCUMENT_PREFIXES = ["archives/", "authors/", "blog/", "religioustheory/posts/", "religioustheory/live/"];
+
+export function archiveIssueIndexPath(archivesDir, issue) {
+	const legacy = path.join(archivesDir, issue, "index.njk");
+	return fs.existsSync(legacy) ? legacy : path.join(archivesDir, issue, "index.md");
+}
 
 /** "/a/b?x#y" → "/a/b/", "" → "" */
 export function normalizePath(value) {

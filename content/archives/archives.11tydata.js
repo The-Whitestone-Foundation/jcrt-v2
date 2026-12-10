@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as yaml from "js-yaml";
 import { isCcBy } from "../../_config/license.js";
+import { archiveIssueIndexPath } from "../../scripts/lib/paths.mjs";
 
 const issueMetaCache = new Map();
 
@@ -20,7 +21,7 @@ function readIssueMetadata(issue) {
   if (!issue) return null;
   if (issueMetaCache.has(issue)) return issueMetaCache.get(issue);
 
-  const issueIndexPath = path.join(process.cwd(), "content", "archives", issue, "index.njk");
+  const issueIndexPath = archiveIssueIndexPath(path.join(process.cwd(), "content", "archives"), issue);
   if (!fs.existsSync(issueIndexPath)) {
     issueMetaCache.set(issue, null);
     return null;

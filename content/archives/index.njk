@@ -30,7 +30,7 @@ subjects:
   </div>
 
   {% for issue in paginated_issues %}
-    {% set issue_dir = issue.inputPath | replace('/index.njk', '/') %}
+    {% set issue_dir = issue.inputPath | replace('/index.njk', '/') | replace('/index.md', '/') %}
     
     <section class="issue-block mb-5 p-4 bg-body-tertiary rounded border-start border-4 
     border-primary shadow-sm">

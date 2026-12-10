@@ -12,6 +12,7 @@ test("archive and Theory metadata renders calendar and optional DOI in its inten
   const env = new nunjucks.Environment(null, { autoescape: true });
   const addFilter = (name, fn) => env.addFilter(name, fn);
   filters({ addFilter, addNunjucksFilter: addFilter, addCollection() {} });
+  addFilter("bibliographyPage", (page) => page.bibliography);
   const render = (page, doi) => env.renderString(setup + meta, {
     page, doi, date: new Date("2015-01-01T00:00:00Z"),
     tags: page.url.startsWith('/religioustheory/') ? ['theoryPosts'] : [],
@@ -29,6 +30,9 @@ test("archive and Theory metadata renders calendar and optional DOI in its inten
   const withoutDoi = await render(article);
   assert.match(withoutDoi, /#fa-calendar/);
   assert.doesNotMatch(withoutDoi, /#ai-doi|doi\.org|\|/);
+  const yearOnly = await render({ ...article, bibliography: { publicationDate: "2015", coverDate: "Winter 2015" } });
+  assert.match(yearOnly, /Winter 2015/);
+  assert.doesNotMatch(yearOnly, /January|December/);
   const theory = { url: "/religioustheory/example/", inputPath: "./content/religioustheory/posts/example.md" };
   for (const doi of ["10.17613/example", "https://doi.org/10.17613/example", "doi: 10.17613/example"]) {
     const post = await render(theory, doi);

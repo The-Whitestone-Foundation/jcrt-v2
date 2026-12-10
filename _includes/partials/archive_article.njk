@@ -3,6 +3,7 @@
   {% set urlParts = (page.url or '').split('/') %}
   {% set issueSlug = urlParts[2] or '' %}
   {% set isIssueIndex = page.url and page.url.startsWith('/archives/') and page.url.endsWith('/') and (urlParts | length) == 4 and issueSlug.includes('.') %}
+  {% set isMarkdownIssue = isIssueIndex and page.inputPath.endsWith('.md') %}
   {% set isTheoryPost = tags and ("theoryPosts" in tags) %}
   {% set isArchiveMarkdown = page.url and page.url.startsWith('/archives/') and page.inputPath and page.inputPath.endsWith('.md') and not isIssueIndex %}
   {% set hasArticleMeta = isArchiveMarkdown or isTheoryPost %}
@@ -11,6 +12,8 @@
   {% set displayIssue = jsonEntry.issue or issue %}
   {% set displaySeason = jsonEntry.season or season %}
   {% set displayDate = jsonEntry.date or date %}
+  {% set archiveBib = (page | bibliographyPage(collections, title)) if (isArchiveMarkdown or isIssueIndex) else null %}
+  {% set publicationYear = archiveBib.publicationDate.slice(0, 4) if archiveBib and archiveBib.publicationDate else '' %}
   {% set displayArticleNumber = jsonEntry.article_number or article_number %}
   {% set issueCrumbSlug = issueSlug %}
   {% if not issueCrumbSlug and displayVolume and displayIssue %}
@@ -40,7 +43,8 @@
           </ol>
         </nav>
 
-        <h1 class="jcrt-article-title p-name">{{ (jsonEntry.title or title) | mdInline | safe }}</h1>
+        {% set heading = ("Volume " ~ displayVolume ~ ", Number " ~ displayIssue) if isMarkdownIssue else (jsonEntry.title or title) %}
+        <h1 class="jcrt-article-title p-name">{{ heading | mdInline | safe }}</h1>
 
         {% if isIssueIndex %}
           {% set issueImage = (image | ensureImage('/images/jcrt-open-graph.webp')) if image else ('/images/logos/jcrt.svg') %}
@@ -50,7 +54,7 @@
             <img
               src="{{ issueImage | preferWebp }}"
               data-fallback-src="{{ issueImage }}"
-              alt="{{ (title | stripMd) or 'Journal issue cover image' }}"
+              alt="{{ image_alt or (title | stripMd) or 'Journal issue cover image' }}"
               class="jcrt-article-image {% if issueImageWidth and issueImageHeight %}issue-index-cover issue-index-cover--custom{% endif %}"
               {% if issueImageWidth and issueImageHeight %}
               width="{{ issueImageWidth }}"
@@ -108,9 +112,10 @@
         {% endif %}
 
         <div class="jcrt-action-row jcrt-action-row--meta">
-          {% if displayDate %}
+          {% set coverDateOnly = archiveBib and archiveBib.publicationDate and archiveBib.publicationDate.length < 10 %}
+          {% if coverDateOnly or displayDate %}
             <span>
-              <span class="dt-published">{% if hasArticleMeta %}<svg class="icon-svg" aria-hidden="true"><use href="#fa-calendar"/></svg>{% else %}<i class="bi bi-calendar3"></i>{% endif %} {{ displayDate | postDate }}</span>
+              <span{% if not coverDateOnly %} class="dt-published"{% endif %}>{% if hasArticleMeta %}<svg class="icon-svg" aria-hidden="true"><use href="#fa-calendar"/></svg>{% else %}<i class="bi bi-calendar3"></i>{% endif %} {{ (archiveBib.coverDate or archiveBib.publicationDate) if coverDateOnly else (displayDate | postDate) }}</span>
               {% if hasArticleMeta and displayDoiUrl %}
                 <span aria-hidden="true"> | </span><svg class="icon-svg" aria-hidden="true"><use href="#ai-doi"/></svg> <a href="{{ displayDoiUrl }}">{{ displayDoiUrl | replace("https://", "") }}</a>
               {% endif %}
@@ -168,6 +173,9 @@
 
         <div id="article-content" class="e-content">
           {{ finalHTML | safe }}
+          {% if isMarkdownIssue %}
+            {% include "partials/archive_issue_toc.njk" %}
+          {% endif %}
         </div>
       </div>
 
@@ -197,7 +205,7 @@
         <p class="jcrt-license small text-secondary">
           {% if ccBy %}
             <a href="{{ metadata.license.url }}" rel="license" target="_blank" title="{{ metadata.license.long_name }}"><img src="https://files.jcrt.org/images/cc-by.svg" alt="{{ metadata.license.name }}" width="88" height="31" loading="lazy" style="vertical-align:middle"></a>
-            © {% if displayDate %}{{ (displayDate | isoDate).slice(0, 4) }} {% endif %}the author(s). This work is licensed under a <a href="{{ metadata.license.url }}" rel="license">{{ metadata.license.long_name }}</a> license. Authors retain copyright.
+            © {% if publicationYear or displayDate %}{{ publicationYear or (displayDate | isoDate).slice(0, 4) }} {% endif %}the author(s). This work is licensed under a <a href="{{ metadata.license.url }}" rel="license">{{ metadata.license.long_name }}</a> license. Authors retain copyright.
           {% else %}
             © the author(s). Free to read; see the <a href="/copyright/">copyright notice</a> for reuse terms.
           {% endif %}

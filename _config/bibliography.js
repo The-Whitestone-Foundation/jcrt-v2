@@ -22,6 +22,8 @@ export function preciseDate(value) {
   }
   return match[0];
 }
+export const explicitArchivePublicationDate = (data, issueData) =>
+  [data.publication_date, data.date, issueData.date, issueData.publication_date].map(preciseDate).find(Boolean) || '';
 export function parsePageRange(value) {
   const match = String(value ?? '').trim().match(/^(\d+|[ivxlcdm]+)(?:\s*[-–—]\s*(\d+|[ivxlcdm]+))?$/i);
   return match ? { start: match[1], end: match[2] || match[1] } : { start: '', end: '' };
@@ -45,7 +47,8 @@ export function makeRecord(data, issueData, context) {
     return { name, given, family, suffix, collective, citation: given && family && !collective ? `${family}, ${[given, suffix].filter(Boolean).join(' ')}` : name,
       url: author.url || '', affiliation: plain(data.affiliation || data.affilation || author.affiliation) };
   });
-  const publicationDate = preciseDate(data.publication_date || data.date || issueData.date || data.year || issueData.year);
+  const explicitDate = archive ? explicitArchivePublicationDate(data, issueData) : preciseDate(data.publication_date || data.date);
+  const publicationDate = explicitDate || preciseDate(data.year || issueData.year);
   const coverDate = plain(data.cover_date || issueData.cover_date || [data.season || issueData.season, data.year || issueData.year].filter(Boolean).join(' '));
   const pdf = typeof data.pdf === 'string' ? data.pdf.trim() : '';
   const pdfBase = archive ? absolute(url, filesUrl) : `${filesUrl}/religioustheory/`;
@@ -55,6 +58,7 @@ export function makeRecord(data, issueData, context) {
     .map(unslugKeyword);
   return { url: absolute(url, baseUrl), path: url, archive, article: true, title: plain(data.title), creators,
     publication: archive ? JOURNAL : 'JCRT - Religious Theory Blog', publisher: 'Whitestone Publications',
+    releaseDatePending: archive && !!explicitDate && explicitDate.length < 10,
     issn: archive ? ISSN : plain(data.issn), volume, issue, publicationDate, coverDate,
     pages: parsePageRange(data.pages), abstract: plain(data.bibliographic_abstract || data.abstract), description: plain(data.description), keywords,
     language: plain(data.language || data.lang) || 'en', nanoid: plain(data.nanoid), doi: normalizeDoi(data.doi), pdfUrl,
@@ -74,7 +78,7 @@ export function loadBibliography(root = process.cwd()) {
     for (const name of [data.name, data.title, path.basename(file, '.md')]) if (name) authors[authorSlug(name)] = entry;
   }
   const issues = {}, records = {};
-  for (const file of walkFiles(path.join(root, 'content/archives'), { match: name => name === 'index.njk' })) {
+  for (const file of walkFiles(path.join(root, 'content/archives'), { match: name => /^index\.(?:njk|md)$/.test(name) })) {
     const slug = path.basename(path.dirname(file)); if (!/^\d+\.\d+$/.test(slug)) continue;
     const { data } = parseFrontMatter(fs.readFileSync(file, 'utf8'));
     issues[slug] = { ...data, url: `${baseUrl}/archives/${slug}/` };
@@ -104,7 +108,7 @@ export function bibliographyPage(index, page, collections = {}, title = '') {
   const url = absolute(page.url, index.baseUrl);
   const bib = { article: false, url, title: plain(data.title || title) || (theoryIndex ? 'Religious Theory Posts' : 'Journal Archives'), language: 'en', publisher: 'Whitestone Publications',
     publication: theoryIndex ? 'JCRT - Religious Theory Blog' : JOURNAL, issn: theoryIndex ? '' : ISSN,
-    publicationDate: preciseDate(data.date || data.year), coverDate: plain(data.cover_date || [data.season, data.year].filter(Boolean).join(' ')),
+    publicationDate: preciseDate(data.date || data.publication_date || data.year), coverDate: plain(data.cover_date || [data.season, data.year].filter(Boolean).join(' ')),
     volume: data.volume, issue: data.issue, description: plain(data.description), keywords: list(data.keywords) };
   let mainEntity;
   if (issueSlug) {

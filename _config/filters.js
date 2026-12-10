@@ -351,7 +351,7 @@ eleventyConfig.addCollection("issueList", function(collectionApi) {
     const archivePath = "/archives/"; 
 
     allEntries.forEach(entry => {
-        if (entry.inputPath.includes(archivePath) && entry.inputPath.endsWith('/index.njk')) {
+        if (entry.inputPath.includes(archivePath) && /\/index\.(?:njk|md)$/.test(entry.inputPath)) {
             const parts = entry.inputPath.split('/');
             if (parts.length > 3) { 
                 const season = String(entry.data.season || "0").padStart(3, '0');
@@ -368,7 +368,7 @@ eleventyConfig.addCollection("issueList", function(collectionApi) {
 });
 
 eleventyConfig.addCollection("onlyIssues", function(collectionApi) {
-    return collectionApi.getFilteredByGlob("content/archives/**/index.njk").sort((a, b) => {
+    return collectionApi.getFilteredByGlob("content/archives/**/index.{njk,md}").sort((a, b) => {
         const aKey = `${String(a.data.season).padStart(3, '0')}.${String(a.data.issue).padStart(3, '0')}`;
         const bKey = `${String(b.data.season).padStart(3, '0')}.${String(b.data.issue).padStart(3, '0')}`;
         return bKey.localeCompare(aKey);
@@ -377,7 +377,8 @@ eleventyConfig.addCollection("onlyIssues", function(collectionApi) {
 }
 if (!isLeanBuild) {
 eleventyConfig.addCollection("archivesSorted", function(collectionApi) {
-  const items = collectionApi.getFilteredByGlob("content/archives/**/*.md");
+  const items = collectionApi.getFilteredByGlob("content/archives/**/*.md")
+    .filter(item => !item.inputPath.endsWith('/index.md'));
 
   return items.sort((a, b) => {
     const vA = a.data.volume || 0;

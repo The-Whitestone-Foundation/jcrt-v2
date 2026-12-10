@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { isCcBy, rightsText } from "../_config/license.js";
 import { subjectLabels } from "../_config/subjects.js";
+import { explicitArchivePublicationDate } from "../_config/bibliography.js";
 import {
 	buildOaiRecord,
 	escapeXml,
@@ -19,6 +20,7 @@ import {
 	renderStaticListRecordsResponse,
 } from "../scripts/lib/oai-pmh.mjs";
 import { parseFrontMatter } from "../scripts/lib/frontmatter.mjs";
+import { archiveIssueIndexPath } from "../scripts/lib/paths.mjs";
 import { walkFiles, isMarkdown } from "../scripts/lib/walk.mjs";
 
 const ROOT = process.cwd();
@@ -98,7 +100,7 @@ function getIssueMeta(issueSlug, cache) {
 	if (cache.has(issueSlug)) return cache.get(issueSlug);
 	let meta = {};
 	try {
-		meta = parseFrontMatter(fs.readFileSync(path.join(ARCHIVES_DIR, issueSlug, "index.njk"), "utf8")).data;
+		meta = parseFrontMatter(fs.readFileSync(archiveIssueIndexPath(ARCHIVES_DIR, issueSlug), "utf8")).data;
 	} catch {
 		meta = {};
 	}
@@ -116,15 +118,17 @@ function readArchiveEntries() {
 		if (!issueSlug.includes(".")) continue;
 
 		const slug = path.basename(filePath, ".md");
+		if (slug === "index") continue;
 		const { data } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
 		if (!data || typeof data !== "object") continue;
 
 		const issueMeta = getIssueMeta(issueSlug, cache);
 		const [dirVol, dirIss] = issueSlug.split(".");
 		const { sp, ep } = parsePages(data.pages);
-		let dateStr = toDateOnly(data.date);
-		if (!dateStr && issueMeta.year) dateStr = `${issueMeta.year}-01-01`;
-		if (!dateStr && data.year) dateStr = `${data.year}-01-01`;
+		const explicitDate = explicitArchivePublicationDate(data, issueMeta);
+		const releaseDatePending = !!explicitDate && explicitDate.length < 10;
+		const legacyYear = issueMeta.year || data.year;
+		const dateStr = explicitDate || (legacyYear ? `${legacyYear}-01-01` : "");
 
 		const pdfFile = String(data.pdf || "").trim();
 		const pageUrl = `${BASE_URL}/archives/${issueSlug}/${slug}/`;
@@ -142,6 +146,7 @@ function readArchiveEntries() {
 			sp,
 			ep,
 			dateStr,
+			releaseDatePending,
 			citationStem: slug,
 			pdfUrl,
 			canonicalUrl: pdfUrl || pageUrl,
@@ -237,7 +242,7 @@ function doajXml(entries) {
 function oaiFeed(entries) {
 	const today = new Date().toISOString().slice(0, 10);
 	const records = entries
-		.filter((e) => e.published && !e.sitemapIgnore && !OAI_SKIP_SLUGS.has(String(e.slug || "").toLowerCase())
+		.filter((e) => e.published && !e.releaseDatePending && !e.sitemapIgnore && !OAI_SKIP_SLUGS.has(String(e.slug || "").toLowerCase())
 			&& String(e.title || "").trim() && Array.isArray(e.authors) && e.authors.length > 0)
 		.map((e) => buildOaiRecord(
 			{

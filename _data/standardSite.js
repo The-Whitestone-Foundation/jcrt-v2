@@ -2,9 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { stripMarkdown } from "../_config/markdownTitle.js";
+import { explicitArchivePublicationDate } from "../_config/bibliography.js";
 import { parseFrontMatter, readYaml as readYamlFile } from "../scripts/lib/frontmatter.mjs";
 import { walkFiles, isMarkdown } from "../scripts/lib/walk.mjs";
-import { NON_ARTICLE_SLUGS, normalizePath, normalizeUrl } from "../scripts/lib/paths.mjs";
+import { NON_ARTICLE_SLUGS, archiveIssueIndexPath, normalizePath, normalizeUrl } from "../scripts/lib/paths.mjs";
 const ROOT = process.cwd();
 const CONTENT_DIR = path.join(ROOT, "content");
 const METADATA_FILE = path.join(ROOT, "_data", "metadata.yaml");
@@ -85,7 +86,7 @@ function readMetadata() {
 
 function readIssueMetadata(issueSlug, cache) {
 	if (cache.has(issueSlug)) return cache.get(issueSlug);
-	const issuePath = path.join(CONTENT_DIR, "archives", issueSlug, "index.njk");
+	const issuePath = archiveIssueIndexPath(path.join(CONTENT_DIR, "archives"), issueSlug);
 	if (!fs.existsSync(issuePath)) {
 		cache.set(issueSlug, {});
 		return {};
@@ -137,7 +138,10 @@ function archiveDocuments(publicationSite, filesUrl) {
 			if (!isPublished(data)) return null;
 
 			const issueData = readIssueMetadata(issueSlug, issueCache);
-			const publishedAt = normalizeDate(data.date) || normalizeDate(issueData.date) || normalizeDate(data.year ? `${data.year}-01-01` : "");
+			const explicitDate = explicitArchivePublicationDate(data, issueData);
+			// Standard.site requires a complete timestamp.
+			if (explicitDate && explicitDate.length < 10) return null;
+			const publishedAt = normalizeDate(data.date) || normalizeDate(issueData.date) || normalizeDate(explicitDate || (data.year ? `${data.year}-01-01` : ""));
 			const title = stripMarkdown(String(data.title || slug).trim());
 			const description = stripHtml(data.description || data.abstract || "");
 

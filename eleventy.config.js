@@ -1071,11 +1071,11 @@ export default async function (eleventyConfig) {
 		if (isBenchMode) {
 			return collectionApi
 				.getFilteredByGlob(`content/archives/${benchIssue}/**/*.md`)
-				.filter((item) => isPublishedItem(item?.data));
+				.filter((item) => item.fileSlug !== "index" && isPublishedItem(item?.data));
 		}
 		return collectionApi
 			.getFilteredByGlob("content/archives/**/*.md")
-			.filter((item) => isPublishedItem(item?.data));
+			.filter((item) => item.fileSlug !== "index" && isPublishedItem(item?.data));
 	});
 
 	eleventyConfig.addCollection("archivesToc", function (collectionApi) {
@@ -1084,7 +1084,7 @@ export default async function (eleventyConfig) {
 			.filter((p) => {
 				if (!isPublishedItem(p?.data)) return false;
 				const ip = String(p?.inputPath || "");
-				return /^\.\/content\/archives\/[^/]+\/index\.njk$/.test(ip) && p?.url;
+				return /^\.\/content\/archives\/[^/]+\/index\.(?:njk|md)$/.test(ip) && p?.url;
 			})
 			.map((p) => {
 				const key = archiveIssueSortKey(p.inputPath, p.url);
@@ -1205,8 +1205,9 @@ export default async function (eleventyConfig) {
 
 		const archives = collectionApi
 			.getFilteredByGlob("content/archives/**/*.md")
-			.filter((p) => isPublishedItem(p?.data))
-			.filter((p) => p?.url && p.url.startsWith("/archives/"));
+			.filter((p) => p.fileSlug !== "index" && isPublishedItem(p?.data))
+			.filter((p) => p?.url && p.url.startsWith("/archives/"))
+			.filter((p) => !(bibliographyIndex ||= loadBibliography()).records[p.url]?.releaseDatePending);
 
 		const blog = collectionApi
 			.getFilteredByGlob("content/blog/*.md")

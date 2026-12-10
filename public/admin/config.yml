@@ -212,13 +212,14 @@ collections:
       - {label: "Volume", name: "volume", widget: "string", hint: "Eg: 24"}
       - {label: "Issue", name: "issue", widget: "string", hint: "Eg: 1"}
       - {label: "Pages", name: "pages", widget: "string", required: false, hint: "Eg: 154-169. Drives citation_firstpage / prism.startingPage."}
-      - {label: "Year", name: "year", widget: "number", value_type: "int", required: false, hint: "Falls back to the issue index.njk when blank."}
+      - {label: "Year", name: "year", widget: "number", value_type: "int", required: false, hint: "Falls back to the issue index when blank."}
+      - {label: "Publication date precision", name: "publication_date", widget: "string", required: false, hint: "Use YYYY when only the publication year is known."}
       - label: "Season"
         name: "season"
         widget: "select"
         required: false
         options: ["winter", "spring", "summer", "fall"]
-        hint: "Falls back to the issue index.njk when blank."
+        hint: "Falls back to the issue index when blank."
       - {label: "Sort ID", name: "sort_id", widget: "number", value_type: "int", required: false, hint: "Tie-breaker for the issue table of contents."}
       - label: "Date"
         name: "date"
@@ -239,8 +240,16 @@ collections:
       - {label: "Title", name: "title", widget: "string"}
       - {label: "Author", name: "author", widget: "string", required: false}
       - {label: "Affiliation", name: "affiliation", widget: "string", hint: "Affiliation" ,required: false}
+      - {label: "ORCID", name: "orcid", widget: "string", required: false, hint: "Full ORCID URL."}
       - {label: "DOI", name: "doi", widget: "string", required: false, hint: "Bare DOI, e.g. 10.17613/0bkat-x3c78"}
+      - {label: "License override", name: "license", widget: "select", required: false, options: [{label: "CC BY 4.0", value: "cc-by"}, {label: "No Creative Commons license", value: "none"}]}
       - {label: "Description", name: "description", widget: "text", required: false, hint: "Used for meta description and listing cards."}
+      - {label: "Issue cover URL", name: "image", widget: "string", required: false}
+      - {label: "Issue thumbnail URL", name: "thumbnail", widget: "string", required: false}
+      - {label: "Issue cover alt text", name: "image_alt", widget: "string", required: false}
+      - {label: "Issue cover width (px)", name: "issue_image_width", widget: "number", value_type: "int", required: false}
+      - {label: "Issue cover height (px)", name: "issue_image_height", widget: "number", value_type: "int", required: false}
+      - {label: "Use article numbers in issue contents", name: "use_article_number", widget: "boolean", required: false}
       - {label: "Abstract", name: "abstract", widget: "text", required: false}
       - {label: "Bibliographic Abstract (metadata only)", name: "bibliographic_abstract", widget: "text", required: false, hint: "Abstract emitted into the bibliographic metadata but not shown on the page. Use Abstract for the text readers should see."}
       - {label: "Keywords", name: "keywords", widget: "list", required: false, hint: "Slug form, e.g. political-theology. Drives /archives/keywords/."}

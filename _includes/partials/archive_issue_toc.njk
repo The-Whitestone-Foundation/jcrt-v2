@@ -1,4 +1,4 @@
-{%- set current_dir = page.inputPath | replace('/index.njk', '/') -%}
+{%- set current_dir = page.inputPath | replace('/index.njk', '/') | replace('/index.md', '/') -%}
 {#- Bucketed and pre-sorted by `archiveArticlesByIssue` in eleventy.config.js. This used to
     scan all 831 collections.archives entries on each of 68 issue pages -- 56,508 iterations
     to emit ~830 rows -- rebuilding a twelve-statement sort key for the ~820 it discarded.

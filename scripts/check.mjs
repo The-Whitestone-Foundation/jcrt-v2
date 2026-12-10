@@ -51,6 +51,7 @@ async function standard() {
 
 	const expectedArchivePdfMap = (filesUrl) => {
 		const out = new Map();
+		const { records: bibliography } = loadBibliography();
 		for (const filePath of walkFiles(ARCHIVES_DIR, { match: isMarkdown })) {
 			const rel = path.relative(ARCHIVES_DIR, filePath);
 			const [issueSlug, fileName] = rel.split(path.sep);
@@ -60,7 +61,9 @@ async function standard() {
 			if (data?.published === false || data?.draft === true) continue;
 			const pdf = String(data?.pdf || "").trim();
 			if (!pdf || !pdf.toLowerCase().endsWith(".pdf") || /^https?:\/\//i.test(pdf)) continue;
-			out.set(`/archives/${issueSlug}/${slug}/`, `${filesUrl}/archives/${issueSlug}/${pdf.replace(/^\/+/, "")}`);
+			const documentPath = `/archives/${issueSlug}/${slug}/`;
+			if (bibliography[documentPath]?.releaseDatePending) continue;
+			out.set(documentPath, `${filesUrl}/archives/${issueSlug}/${pdf.replace(/^\/+/, "")}`);
 		}
 		return out;
 	};
@@ -511,7 +514,7 @@ async function bibliography(args) {
 		expectValues(doc, route, "property", "dc:source", [record.publication]);
 		expectValues(doc, route, "property", "dcterms:abstract", record.abstract ? [record.abstract] : []);
 		expectValues(doc, route, "property", "dc:description", record.abstract || record.description ? [record.abstract || record.description] : []);
-		expectValues(doc, route, "property", "article:published_time", record.publicationDate ? [record.publicationDate] : []);
+		expectValues(doc, route, "property", "article:published_time", record.publicationDate && !record.releaseDatePending ? [record.publicationDate] : []);
 		expectValues(doc, route, "property", "dc:creator", record.creators.map((author) => author.name));
 		expectValues(doc, route, "name", "citation_author", record.creators.map((author) => author.citation));
 		expectValues(doc, route, "name", "citation_title", [record.title]);

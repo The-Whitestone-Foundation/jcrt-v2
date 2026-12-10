@@ -4,7 +4,7 @@ import path from "node:path";
 import { controlledSubjects } from "../_config/subjects.js";
 import { parseFrontMatter, readYaml } from "../scripts/lib/frontmatter.mjs";
 import { walkFiles, isMarkdown } from "../scripts/lib/walk.mjs";
-import { NON_ARTICLE_SLUGS, normalizeUrl } from "../scripts/lib/paths.mjs";
+import { NON_ARTICLE_SLUGS, archiveIssueIndexPath, normalizeUrl } from "../scripts/lib/paths.mjs";
 
 import { stripMarkdown } from "../_config/markdownTitle.js";
 const ROOT = process.cwd();
@@ -80,7 +80,7 @@ function splitKeywords(value) {
 
 function readIssueMetadata(issueSlug, cache) {
 	if (cache.has(issueSlug)) return cache.get(issueSlug);
-	const filePath = path.join(ARCHIVES_DIR, issueSlug, "index.njk");
+	const filePath = archiveIssueIndexPath(ARCHIVES_DIR, issueSlug);
 	if (!fs.existsSync(filePath)) {
 		cache.set(issueSlug, {});
 		return {};
