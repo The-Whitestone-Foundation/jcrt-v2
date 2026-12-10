@@ -10,9 +10,9 @@ year: 2026
 pages: 374-398
 title: 'America’s Civil Religion & the American Mythos: Symbols, Rituals, and the Politics of National
   Belonging'
-author: JC Smith
+author: J.C. Smith
 affiliation: University of Denver
-description: JC Smith traces the symbols, narratives, and rituals that sustain American civil religion
+description: J.C. Smith traces the symbols, narratives, and rituals that sustain American civil religion
   and shape national belonging.
 pdf: smith.pdf
 license: cc-by
