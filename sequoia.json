@@ -2,7 +2,7 @@
   "$schema": "https://sequoia.pub/schema.json",
   "siteUrl": "https://jcrt.org",
   "contentDir": ".sequoia/content",
-  "publicDir": "public",
+  "publicDir": "src/public",
   "outputDir": "_site",
   "pathTemplate": "{standardPath}",
   "publicationUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.publication/jcrt",

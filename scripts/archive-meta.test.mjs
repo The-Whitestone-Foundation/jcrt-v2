@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import nunjucks from "@11ty/nunjucks";
-import filters from "../_config/filters.js";
-import theoryData from "../content/religioustheory/posts/posts.11tydata.js";
+import filters from "../src/_config/filters.js";
+import theoryData from "../src/content/religioustheory/posts/posts.11tydata.js";
 
 test("archive and Theory metadata renders calendar and optional DOI in its intended scope", async () => {
-  const source = readFileSync(new URL("../_includes/partials/archive_article.njk", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../src/_includes/partials/archive_article.njk", import.meta.url), "utf8");
   const setup = source.slice(source.indexOf("{% set urlParts"), source.indexOf('<article class='));
   const meta = source.slice(source.indexOf('<div class="jcrt-action-row jcrt-action-row--meta">'), source.indexOf('</header>'));
   const env = new nunjucks.Environment(null, { autoescape: true });
@@ -19,7 +19,7 @@ test("archive and Theory metadata renders calendar and optional DOI in its inten
     doiUrl: theoryData.eleventyComputed.doiUrl({ doi }),
     pdfUrl: "/article.pdf", risCitationUrl: "/article.ris", jsonCitationUrl: "/article.json",
   });
-  const article = { url: "/archives/15.1/raschke/", inputPath: "./content/archives/15.1/raschke.md" };
+  const article = { url: "/archives/15.1/raschke/", inputPath: "./src/content/archives/15.1/raschke.md" };
   const html = await render(article, "10.17613/p80rm-6cc72");
   assert.match(html, /aria-hidden="true"><use href="#fa-calendar"/);
   assert.match(html, /<\/span>\s*<span aria-hidden="true"> \| <\/span><svg[^>]+><use href="#ai-doi"/);
@@ -33,7 +33,7 @@ test("archive and Theory metadata renders calendar and optional DOI in its inten
   const yearOnly = await render({ ...article, bibliography: { publicationDate: "2015", coverDate: "Winter 2015" } });
   assert.match(yearOnly, /Winter 2015/);
   assert.doesNotMatch(yearOnly, /January|December/);
-  const theory = { url: "/religioustheory/example/", inputPath: "./content/religioustheory/posts/example.md" };
+  const theory = { url: "/religioustheory/example/", inputPath: "./src/content/religioustheory/posts/example.md" };
   for (const doi of ["10.17613/example", "https://doi.org/10.17613/example", "doi: 10.17613/example"]) {
     const post = await render(theory, doi);
     assert.match(post, /#fa-calendar/);
@@ -47,8 +47,8 @@ test("archive and Theory metadata renders calendar and optional DOI in its inten
     assert.doesNotMatch(post, /#ai-doi|doi\.org|\|/);
   }
   for (const page of [
-    { url: "/archives/15.1/", inputPath: "./content/archives/15.1/index.njk" },
-    { ...article, inputPath: "./content/archives/15.1/example.njk" },
+    { url: "/archives/15.1/", inputPath: "./src/content/archives/15.1/index.njk" },
+    { ...article, inputPath: "./src/content/archives/15.1/example.njk" },
   ]) {
     const other = await render(page, "10.17613/example");
     assert.match(other, /bi bi-calendar3/);

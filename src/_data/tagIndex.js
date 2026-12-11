@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { authorSlug, splitAuthors } from "../_config/authorSlug.js";
-import { parseFrontMatter } from "../scripts/lib/frontmatter.mjs";
-import { walkFiles, isMarkdown } from "../scripts/lib/walk.mjs";
+import { readFrontMatter } from "../../scripts/lib/frontmatter.mjs";
+import { walkFiles, isMarkdown } from "../../scripts/lib/walk.mjs";
 
 const CACHE_PATH = path.join(process.cwd(), ".cache", "tag-index-cache.json");
-const CONTENT_ROOT = path.join(process.cwd(), "content");
+const CONTENT_ROOT = path.join(process.cwd(), "src", "content");
 const LEAN_BUILD = Boolean(process.env.LEAN_BUILD);
 // Bump when anything that changes a CACHED value changes -- notably authorSlug():
 // the cache stores each file's computed author slugs, so editing the slug function
@@ -92,8 +92,7 @@ function inferSectionAndUrl(absPath, data) {
 }
 
 function buildFileRecord(absPath) {
-	const raw = fs.readFileSync(absPath, "utf8");
-	const { data } = parseFrontMatter(raw);
+	const { data } = readFrontMatter(absPath);
 	const { section, url } = inferSectionAndUrl(absPath, data);
 	const tags = ensureArray(data?.tags);
 	const archiveKeywords = section === "archives" ? ensureArray(data?.keywords) : [];

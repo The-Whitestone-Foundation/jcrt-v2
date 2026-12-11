@@ -21,7 +21,7 @@ backend:
 #  auth_endpoint: auth
 #  local_backend: true
 
-media_folder: "public/images"
+media_folder: "src/public/images"
 public_folder: "/images"
 
 collections:
@@ -30,7 +30,7 @@ collections:
     editor:
       preview: false
     files:
-      - file: "content/index.md"
+      - file: "src/content/index.md"
         label: "Homepage Content"
         name: "homepage"
         fields:
@@ -73,7 +73,7 @@ collections:
     editor:
       preview: false
     files:
-      - file: "content/blog.md"
+      - file: "src/content/blog.md"
         label: "Blog Listing Page"
         name: "blog_index"
         fields:
@@ -95,7 +95,7 @@ collections:
 
   - name: "authors_profile"
     label: "Author Profiles"
-    folder: "content/authors"
+    folder: "src/content/authors"
     create: true
     identifier_field: "name"
     editor:
@@ -128,7 +128,7 @@ collections:
 
   - name: "posts"
     label: "Blog Posts"
-    folder: "content/blog"
+    folder: "src/content/blog"
     create: true
     editor:
       preview: false
@@ -170,7 +170,7 @@ collections:
 
   - name: "pages"
     label: "Static Pages"
-    folder: "content/pages"
+    folder: "src/content/pages"
     create: true
     editor:
       preview: false
@@ -185,7 +185,7 @@ collections:
 
   - name: "archives"
     label: "Archives"
-    folder: "content/archives"
+    folder: "src/content/archives"
     media_folder: ""
     public_folder: "/archives"
     create: true
@@ -262,7 +262,7 @@ collections:
 
   - name: "religioustheory_posts"
     label: "Religious Theory — Posts"
-    folder: "content/religioustheory/posts"
+    folder: "src/content/religioustheory/posts"
     create: true
     editor:
       preview: false
@@ -295,7 +295,7 @@ collections:
 
   - name: "religioustheory_live"
     label: "Religious Theory — Live Archive"
-    folder: "content/religioustheory/live"
+    folder: "src/content/religioustheory/live"
     create: false
     editor:
       preview: false
@@ -329,7 +329,7 @@ collections:
     files:
       # NOTE: saving this file through the CMS rewrites _data/metadata.yaml and drops the
       # explanatory comments that live in it. Every key is declared so no *data* is lost.
-      - file: "_data/metadata.yaml"
+      - file: "src/_data/metadata.yaml"
         label: "Site Metadata"
         name: "site_metadata"
         fields:

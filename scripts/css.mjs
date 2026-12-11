@@ -15,7 +15,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { dedup } from "css-dedup";
 import { transform } from "lightningcss";
-import { PurgeCSS } from "purgecss";
+import { PurgeCSS, defaultOptions } from "purgecss";
 
 const SITE_DIR = "_site";
 const PURGE_TARGET = `${SITE_DIR}/css/bs.css`;
@@ -67,7 +67,18 @@ export function purgeContent(siteDir = SITE_DIR) {
 
 export async function purgeFiles({ css = PURGE_TARGET, siteDir = SITE_DIR } = {}) {
 	const { content, skippedContentGlobs } = purgeContent(siteDir);
-	const [result] = await new PurgeCSS().purge({ css: [css], content, skippedContentGlobs, safelist: SAFELIST });
+	let firstPageLines;
+	const defaultExtractor = (html) => {
+		const lines = html.split("\n");
+		if (!firstPageLines) {
+			firstPageLines = new Set(lines);
+			return defaultOptions.defaultExtractor(html);
+		}
+		// The default extractor matches tokens within each line. Shared header and menu
+		// lines already contributed their tokens when the first page was scanned.
+		return defaultOptions.defaultExtractor(lines.filter((line) => !firstPageLines.has(line)).join("\n"));
+	};
+	const [result] = await new PurgeCSS().purge({ css: [css], content, skippedContentGlobs, safelist: SAFELIST, defaultExtractor });
 	fs.writeFileSync(css, result.css);
 	console.log(`[css:purge] ${path.basename(css)}: ${Buffer.byteLength(result.css)} bytes (${skippedContentGlobs.length} taxonomy globs skipped)`);
 	return result;

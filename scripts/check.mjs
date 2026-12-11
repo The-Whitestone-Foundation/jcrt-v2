@@ -15,9 +15,9 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import * as yaml from "js-yaml";
 
-import standardSite from "../_data/standardSite.js";
-import { loadBibliography, plain, preciseDate } from "../_config/bibliography.js";
-import { parseFrontMatter, readYaml } from "./lib/frontmatter.mjs";
+import standardSite from "../src/_data/standardSite.js";
+import { loadBibliography, plain, preciseDate } from "../src/_config/bibliography.js";
+import { readFrontMatter, readYaml } from "./lib/frontmatter.mjs";
 import { walkFiles, isMarkdown } from "./lib/walk.mjs";
 import { NON_ARTICLE_SLUGS, documentPathFor, normalizeUrl, sitemapLocs } from "./lib/paths.mjs";
 import { handleOaiRequest, OAI_METADATA_PREFIX, renderPrimoListRecordsResponse } from "./lib/oai-pmh.mjs";
@@ -25,18 +25,18 @@ import { publicationRecord, readStandardSiteConfig, PUBLICATION_ICON_FILE } from
 
 const ROOT = process.cwd();
 const SITE_DIR = path.join(ROOT, "_site");
-const CONTENT_DIR = path.join(ROOT, "content");
+const CONTENT_DIR = path.join(ROOT, "src", "content");
 
 /** Thrown after a check has already printed its own report; the CLI does not print it again. */
 export class CheckFailed extends Error {}
 
 // ================================================================ standard
 
-async function standard() {
-	const RECORDS_FILE = path.join(ROOT, "_data", "standardSiteRecords.yaml");
-	const METADATA_FILE = path.join(ROOT, "_data", "metadata.yaml");
+async function standard(index = loadBibliography()) {
+	const RECORDS_FILE = path.join(ROOT, "src", "_data", "standardSiteRecords.yaml");
+	const METADATA_FILE = path.join(ROOT, "src", "_data", "metadata.yaml");
 	const ARCHIVES_DIR = path.join(CONTENT_DIR, "archives");
-	const SEO_TEMPLATE_FILE = path.join(ROOT, "_includes", "partials", "seo.njk");
+	const SEO_TEMPLATE_FILE = path.join(ROOT, "src", "_includes", "partials", "seo.njk");
 	const errors = [];
 	const assert = (condition, message) => { if (!condition) errors.push(message); };
 	const load = (filePath) => readYaml(filePath, {
@@ -51,18 +51,17 @@ async function standard() {
 
 	const expectedArchivePdfMap = (filesUrl) => {
 		const out = new Map();
-		const { records: bibliography } = loadBibliography();
 		for (const filePath of walkFiles(ARCHIVES_DIR, { match: isMarkdown })) {
 			const rel = path.relative(ARCHIVES_DIR, filePath);
 			const [issueSlug, fileName] = rel.split(path.sep);
 			const slug = path.basename(fileName || "", ".md");
 			if (!issueSlug?.includes(".") || NON_ARTICLE_SLUGS.has(slug.toLowerCase())) continue;
-			const { data } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+			const { data } = readFrontMatter(filePath);
 			if (data?.published === false || data?.draft === true) continue;
 			const pdf = String(data?.pdf || "").trim();
 			if (!pdf || !pdf.toLowerCase().endsWith(".pdf") || /^https?:\/\//i.test(pdf)) continue;
 			const documentPath = `/archives/${issueSlug}/${slug}/`;
-			if (bibliography[documentPath]?.releaseDatePending) continue;
+			if (index.records[documentPath]?.releaseDatePending) continue;
 			out.set(documentPath, `${filesUrl}/archives/${issueSlug}/${pdf.replace(/^\/+/, "")}`);
 		}
 		return out;
@@ -116,7 +115,9 @@ async function standard() {
 	for (const [documentPath, atUri] of Object.entries(records || {})) {
 		assert(documentPath.startsWith("/"), `Standard.site record key must start with "/": ${documentPath}`);
 		assert(isAtUri(atUri), `Standard.site record for ${documentPath} must be an at:// URI.`);
-		assert(documentPaths.has(documentPath), `Standard.site record key does not match a generated document path: ${documentPath}`);
+		// Keep an already published URI when the source still exists but awaits a full release date.
+		assert(documentPaths.has(documentPath) || index.records[documentPath]?.releaseDatePending,
+			`Standard.site record key does not match a generated document path: ${documentPath}`);
 	}
 
 	if (errors.length) {
@@ -133,14 +134,13 @@ async function standard() {
 // saves that entry.
 
 async function cms() {
-	const CONFIG = path.join(ROOT, "public", "admin", "config.yml");
+	const CONFIG = path.join(ROOT, "src", "public", "admin", "config.yml");
 	const cfg = yaml.load(fs.readFileSync(CONFIG, "utf8"));
 	let failures = 0;
 
 	const readData = (file) => {
-		const text = fs.readFileSync(file, "utf8");
-		if (file.endsWith(".yaml") || file.endsWith(".yml")) return yaml.load(text);
-		return parseFrontMatter(text).data;
+		if (file.endsWith(".yaml") || file.endsWith(".yml")) return yaml.load(fs.readFileSync(file, "utf8"));
+		return readFrontMatter(file).data;
 	};
 	const check = (file, data, fields, prefix = "") => {
 		if (!data || typeof data !== "object" || Array.isArray(data)) return;
@@ -197,8 +197,8 @@ async function cms() {
 // ================================================================ pre
 // Everything that must hold before Eleventy runs; serial so a failure is the last thing printed.
 
-async function pre() {
-	await standard();
+async function pre(index) {
+	await standard(index);
 	await cms();
 }
 
@@ -435,7 +435,7 @@ async function oai() {
 
 // ================================================================ bibliography
 
-async function bibliography(args) {
+async function bibliography(args, index = loadBibliography(ROOT)) {
 	const verbose = args.includes("--verbose");
 	const failures = new Map();
 	const notes = new Map();
@@ -637,10 +637,9 @@ async function bibliography(args) {
 		throw new CheckFailed("check-bibliography: _site is missing.");
 	}
 
-	const index = loadBibliography(ROOT);
 	const metadataOnlyAbstracts = new Map();
 	for (const file of walkFiles(path.join(CONTENT_DIR, "archives"), { match: isMarkdown })) {
-		const { data } = parseFrontMatter(fs.readFileSync(file, "utf8"));
+		const { data } = readFrontMatter(file);
 		if (!data.bibliographic_abstract) continue;
 		const route = documentPathFor(path.relative(CONTENT_DIR, file), data);
 		const expected = plain(data.bibliographic_abstract);
@@ -682,7 +681,7 @@ async function bibliography(args) {
 // ================================================================ CLI
 
 export { pre, standard, cms, sitemaps, oai, bibliography };
-const commands = { pre, standard, cms, sitemaps, oai, bibliography };
+const commands = { pre: () => pre(), standard: () => standard(), cms, sitemaps, oai, bibliography };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	const [name = "", ...args] = process.argv.slice(2);

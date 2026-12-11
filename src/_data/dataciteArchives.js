@@ -2,15 +2,15 @@ import fs from "node:fs";
 import { isCcBy } from "../_config/license.js";
 import path from "node:path";
 import { controlledSubjects } from "../_config/subjects.js";
-import { parseFrontMatter, readYaml } from "../scripts/lib/frontmatter.mjs";
-import { walkFiles, isMarkdown } from "../scripts/lib/walk.mjs";
-import { NON_ARTICLE_SLUGS, archiveIssueIndexPath, normalizeUrl } from "../scripts/lib/paths.mjs";
+import { readFrontMatter, readYaml } from "../../scripts/lib/frontmatter.mjs";
+import { walkFiles, isMarkdown } from "../../scripts/lib/walk.mjs";
+import { NON_ARTICLE_SLUGS, archiveIssueIndexPath, normalizeUrl } from "../../scripts/lib/paths.mjs";
 
 import { stripMarkdown } from "../_config/markdownTitle.js";
 const ROOT = process.cwd();
-const ARCHIVES_DIR = path.join(ROOT, "content", "archives");
-const THEORY_DIRS = ["posts", "live"].map((directory) => path.join(ROOT, "content", "religioustheory", directory));
-const METADATA_FILE = path.join(ROOT, "_data", "metadata.yaml");
+const ARCHIVES_DIR = path.join(ROOT, "src", "content", "archives");
+const THEORY_DIRS = ["posts", "live"].map((directory) => path.join(ROOT, "src", "content", "religioustheory", directory));
+const METADATA_FILE = path.join(ROOT, "src", "_data", "metadata.yaml");
 
 function readMetadataUrls() {
 	const parsed = readYaml(METADATA_FILE);
@@ -85,7 +85,7 @@ function readIssueMetadata(issueSlug, cache) {
 		cache.set(issueSlug, {});
 		return {};
 	}
-	const { data } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+	const { data } = readFrontMatter(filePath);
 	cache.set(issueSlug, data || {});
 	return cache.get(issueSlug);
 }
@@ -107,7 +107,7 @@ export default function dataciteArchives() {
 		const slug = path.basename(filePath, ".md");
 		if (NON_ARTICLE_SLUGS.has(slug.toLowerCase())) continue;
 
-		const { data } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+		const { data } = readFrontMatter(filePath);
 		if (!data || typeof data !== "object") continue;
 		if (data.published === false || data.draft) continue;
 
@@ -166,7 +166,7 @@ export default function dataciteArchives() {
 	}
 
 	for (const filePath of THEORY_DIRS.flatMap(walkMarkdown)) {
-		const { data } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+		const { data } = readFrontMatter(filePath);
 		if (!data || typeof data !== "object" || data.published === false || data.draft) continue;
 		const fileSlug = path.basename(filePath, ".md");
 		const slug = String(data.slug || fileSlug).trim();

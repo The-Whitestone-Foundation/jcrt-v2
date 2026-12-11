@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { parseFrontMatter, readYaml } from "./frontmatter.mjs";
+import { cacheFrontMatterForBuild, parseFrontMatter, readFrontMatter, readYaml } from "./frontmatter.mjs";
 
 test("no front matter: body is the whole source, data is empty", () => {
 	const result = parseFrontMatter("# Just markdown\n");
@@ -43,4 +43,20 @@ test("readYaml returns the fallback and reports the error", () => {
 	let reported = null;
 	assert.deepEqual(readYaml(path.join(dir, "missing.yaml"), { fallback: { none: true }, onError: (e) => (reported = e) }), { none: true });
 	assert.ok(reported);
+});
+
+test("readFrontMatter shares reads within one build and refreshes for the next", (t) => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fm-cache-"));
+	t.after(() => {
+		cacheFrontMatterForBuild(false);
+		fs.rmSync(dir, { recursive: true });
+	});
+	const file = path.join(dir, "entry.md");
+	fs.writeFileSync(file, "---\ntitle: First\n---\n");
+	cacheFrontMatterForBuild(true);
+	const first = readFrontMatter(file);
+	fs.writeFileSync(file, "---\ntitle: Changed\n---\n");
+	assert.equal(readFrontMatter(file), first);
+	cacheFrontMatterForBuild(true);
+	assert.equal(readFrontMatter(file).data.title, "Changed");
 });

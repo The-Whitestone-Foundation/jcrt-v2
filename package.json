@@ -12,7 +12,7 @@
     "test": "node --test 'scripts/**/*.test.mjs'",
     "bibliography:check": "node scripts/check.mjs bibliography",
     "build": "npm run build:netlify",
-    "build:netlify": "node --test 'scripts/**/*.test.mjs' && node scripts/generate-nanoids.mjs --check && node scripts/check.mjs pre && cross-env SKIP_IMAGE_PROCESSING=1 NODE_OPTIONS=--max-old-space-size=4096 eleventy --quiet",
+    "build:netlify": "node --test 'scripts/**/*.test.mjs' && cross-env SKIP_IMAGE_PROCESSING=1 NODE_OPTIONS=--max-old-space-size=4096 eleventy --quiet",
     "changelog": "node scripts/update-changelog.mjs",
     "nanoids:generate": "node scripts/generate-nanoids.mjs",
     "nanoids:check": "node scripts/generate-nanoids.mjs --check",

@@ -26,18 +26,18 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import * as yaml from "js-yaml";
 
-import { stripMarkdown } from "../_config/markdownTitle.js";
+import { stripMarkdown } from "../src/_config/markdownTitle.js";
 import { parseFrontMatter, readYaml } from "./lib/frontmatter.mjs";
 import { walkFiles, isMarkdown } from "./lib/walk.mjs";
 import { documentPathFor, normalizePath } from "./lib/paths.mjs";
 
 const ROOT = process.cwd();
-const CONTENT_DIR = path.join(ROOT, "content");
+const CONTENT_DIR = path.join(ROOT, "src", "content");
 const STAGE_DIR = path.join(ROOT, ".sequoia", "content");
-const RECORDS_FILE = path.join(ROOT, "_data", "standardSiteRecords.yaml");
-const METADATA_FILE = path.join(ROOT, "_data", "metadata.yaml");
+const RECORDS_FILE = path.join(ROOT, "src", "_data", "standardSiteRecords.yaml");
+const METADATA_FILE = path.join(ROOT, "src", "_data", "metadata.yaml");
 const SEQUOIA_CONFIG_FILE = path.join(ROOT, "sequoia.json");
-export const PUBLICATION_ICON_FILE = path.join(ROOT, "public", "images", "logos", "standard-site-icon.webp");
+export const PUBLICATION_ICON_FILE = path.join(ROOT, "src", "public", "images", "logos", "standard-site-icon.webp");
 const DEFAULT_SERVICE = "https://bsky.social";
 const SITE_NAME = "The Journal for Cultural and Religious Theory";
 const DOCUMENT_COLLECTION = "site.standard.document";

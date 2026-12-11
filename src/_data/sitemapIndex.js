@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { parseFrontMatter } from "../scripts/lib/frontmatter.mjs";
-import { walkFiles } from "../scripts/lib/walk.mjs";
+import { parseFrontMatter } from "../../scripts/lib/frontmatter.mjs";
+import { walkFiles } from "../../scripts/lib/walk.mjs";
 
-const ROOT = path.join(process.cwd(), "content", "sitemaps");
+const ROOT = path.join(process.cwd(), "src", "content", "sitemaps");
 // Canonical index of every file the CDN serves (per-folder sitemaps under /sitemaps/).
 const EXTERNAL_CDN_SITEMAP_INDEX_URL = "https://files.jcrt.org/sitemap.xml";
 // A <sitemapindex> child must be a <urlset>. oai_dc.xml, doaj-archives.xml and

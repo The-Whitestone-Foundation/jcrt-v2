@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "content/religioustheory/posts/**.md"
-      - "content/religioustheory/live/**.md"
+      - "src/content/religioustheory/posts/**.md"
+      - "src/content/religioustheory/live/**.md"
   workflow_dispatch:
   schedule:
     - cron: "17 8,14,20 * * *"
@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v5
         with:
@@ -46,8 +48,9 @@ jobs:
         run: |
           {
             echo "SOCIAL_PUBLISH_FILES<<EOF"
-            jq -r '[.commits[]? | (.added[]?, .modified[]?)] | unique | .[]' "$GITHUB_EVENT_PATH" \
-              | grep -E '^content/religioustheory/(posts|live)/.*\.md$' || true
+            git diff --name-only --find-renames=100% --diff-filter=AM \
+              "$(jq -r .before "$GITHUB_EVENT_PATH")" "$GITHUB_SHA" \
+              | grep -E '^src/content/religioustheory/(posts|live)/.*\.md$' || true
             echo "EOF"
           } >> "$GITHUB_ENV"
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import nunjucks from '@11ty/nunjucks';
-import { makeRecord, parsePageRange, preciseDate, normalizeDoi, bibliographyPage, articleSchema, jsonLd, unslugKeyword } from '../_config/bibliography.js';
+import { makeRecord, parsePageRange, preciseDate, normalizeDoi, bibliographyPage, articleSchema, jsonLd, unslugKeyword } from '../src/_config/bibliography.js';
 
 test('bibliographic facts retain precision, author identity, and HTML/PDF separation', async () => {
   for (const [value, start, end] of [['1', '1', '1'], ['10—21', '10', '21'], ['iv–xii', 'iv', 'xii'], ['12-15','12','15'], ['', '', '']]) {
@@ -29,7 +29,7 @@ test('bibliographic facts retain precision, author identity, and HTML/PDF separa
   assert.equal(schema.author[1]['@type'], 'Organization');
   assert.equal(schema.abstract, data.abstract.trim());
   assert.deepEqual(schema.identifier.map(i => i.propertyID), ['nanoid', 'DOI']);
-  const env = new nunjucks.Environment(new nunjucks.FileSystemLoader('_includes'), { autoescape: true });
+  const env = new nunjucks.Environment(new nunjucks.FileSystemLoader('src/_includes'), { autoescape: true });
   const html = await env.render('partials/bibliographic-meta.njk', { bib });
   assert.match(html, /citation_abstract_html_url" content="https:\/\/jcrt.org\/archives\/25.2\/example\//);
   assert.doesNotMatch(html, /citation_fulltext_html_url/);
@@ -41,8 +41,8 @@ test('bibliographic facts retain precision, author identity, and HTML/PDF separa
   assert.match(post, /citation_fulltext_html_url/);
   assert.doesNotMatch(post, /citation_doi|citation_pdf_url|citation_volume|citation_issue|citation_issn/);
   const index = { baseUrl: context.baseUrl, records: {}, issues: { '25.2': { volume:25, issue:2, year:2026, title:'Issue', url:'https://jcrt.org/archives/25.2/' } } };
-  const issue = bibliographyPage(index, { url:'/archives/25.2/', inputPath:'./content/archives/25.2/index.njk' },
-    { archiveArticlesByIssue: { './content/archives/25.2/': { toc: [{ url:context.url, data }] } } });
+  const issue = bibliographyPage(index, { url:'/archives/25.2/', inputPath:'./src/content/archives/25.2/index.njk' },
+    { archiveArticlesByIssue: { './src/content/archives/25.2/': { toc: [{ url:context.url, data }] } } });
   const issueHtml = await env.render('partials/bibliographic-meta.njk', { bib: issue });
   assert.doesNotMatch(issueHtml, /citation_author|citation_title|zotero:itemType/);
   assert.equal(issue.schema.mainEntity.hasPart[0].url, bib.url);

@@ -3,12 +3,12 @@ import path from "node:path";
 
 import { stripMarkdown } from "../_config/markdownTitle.js";
 import { explicitArchivePublicationDate } from "../_config/bibliography.js";
-import { parseFrontMatter, readYaml as readYamlFile } from "../scripts/lib/frontmatter.mjs";
-import { walkFiles, isMarkdown } from "../scripts/lib/walk.mjs";
-import { NON_ARTICLE_SLUGS, archiveIssueIndexPath, normalizePath, normalizeUrl } from "../scripts/lib/paths.mjs";
+import { readFrontMatter, readYaml as readYamlFile } from "../../scripts/lib/frontmatter.mjs";
+import { walkFiles, isMarkdown } from "../../scripts/lib/walk.mjs";
+import { NON_ARTICLE_SLUGS, archiveIssueIndexPath, normalizePath, normalizeUrl } from "../../scripts/lib/paths.mjs";
 const ROOT = process.cwd();
-const CONTENT_DIR = path.join(ROOT, "content");
-const METADATA_FILE = path.join(ROOT, "_data", "metadata.yaml");
+const CONTENT_DIR = path.join(ROOT, "src", "content");
+const METADATA_FILE = path.join(ROOT, "src", "_data", "metadata.yaml");
 
 const walkMarkdown = (dir) => walkFiles(dir, { match: isMarkdown });
 
@@ -91,7 +91,7 @@ function readIssueMetadata(issueSlug, cache) {
 		cache.set(issueSlug, {});
 		return {};
 	}
-	const { data } = parseFrontMatter(fs.readFileSync(issuePath, "utf8"));
+	const { data } = readFrontMatter(issuePath);
 	cache.set(issueSlug, data || {});
 	return cache.get(issueSlug);
 }
@@ -133,8 +133,7 @@ function archiveDocuments(publicationSite, filesUrl) {
 			const slug = path.basename(filePath, ".md");
 			if (!issueSlug.includes(".") || NON_ARTICLE_SLUGS.has(slug.toLowerCase())) return null;
 
-			const source = fs.readFileSync(filePath, "utf8");
-			const { data, body } = parseFrontMatter(source);
+			const { data, body } = readFrontMatter(filePath);
 			if (!isPublished(data)) return null;
 
 			const issueData = readIssueMetadata(issueSlug, issueCache);
@@ -164,7 +163,7 @@ function blogDocuments(publicationSite) {
 	return walkMarkdown(path.join(CONTENT_DIR, "blog"))
 		.map((filePath) => {
 			const slug = path.basename(filePath, ".md");
-			const { data, body } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+			const { data, body } = readFrontMatter(filePath);
 			if (!isPublished(data)) return null;
 			const publishedAt = normalizeDate(data.date);
 			return documentRecord({
@@ -185,7 +184,7 @@ function theoryDocuments(publicationSite, filesUrl) {
 	return ["posts", "live"].flatMap((directory) =>
 		walkMarkdown(path.join(CONTENT_DIR, "religioustheory", directory)).map((filePath) => {
 			const slug = path.basename(filePath, ".md");
-			const { data, body } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+			const { data, body } = readFrontMatter(filePath);
 			if (!isPublished(data)) return null;
 			const publishedAt = normalizeDate(data.date);
 			return documentRecord({
@@ -207,7 +206,7 @@ function authorDocuments(publicationSite) {
 	return walkMarkdown(path.join(CONTENT_DIR, "authors"))
 		.map((filePath) => {
 			const slug = path.basename(filePath, ".md");
-			const { data, body } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+			const { data, body } = readFrontMatter(filePath);
 			if (!isPublished(data)) return null;
 			const publishedAt = normalizeDate(data.date) || normalizeDate("1999-01-01");
 			const title = stripMarkdown(String(data.title || data.name || slug).trim());

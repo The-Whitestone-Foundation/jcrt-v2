@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import { setTimeout } from "node:timers/promises";
 
-import standardSite from "../_data/standardSite.js";
+import standardSite from "../src/_data/standardSite.js";
 import { parseFrontMatter } from "./lib/frontmatter.mjs";
 import { documentPathFor } from "./lib/paths.mjs";
 
@@ -105,9 +105,9 @@ function queuedPost(name, published, now = new Date()) {
 // Canonical site path for a repo-relative content file (the same rule every other script uses).
 function documentPathForFile(file) {
 	const relative = String(file).replace(/\\/g, "/").replace(/^\.?\//, "");
-	if (!relative.startsWith("content/") || !relative.endsWith(".md")) return "";
+	if (!relative.startsWith("src/content/") || !relative.endsWith(".md")) return "";
 	const data = fs.existsSync(relative) ? parseFrontMatter(fs.readFileSync(relative, "utf8")).data : {};
-	return documentPathFor(relative.slice("content/".length), data);
+	return documentPathFor(relative.slice("src/content/".length), data);
 }
 
 function candidates(now = new Date()) {
@@ -212,9 +212,13 @@ async function publishBluesky(post) {
 }
 
 async function main() {
-	const state = readState();
 	const files = changedFiles();
-	const fresh = files.length > 0;
+	const fresh = process.env.SOCIAL_PUBLISH_FILES !== undefined || process.argv.includes("--files");
+	if (fresh && !files.length) {
+		console.log("[social] No new or edited posts in this push.");
+		return;
+	}
+	const state = readState();
 	const errors = [];
 	for (const [name, publish] of [["mastodon", publishMastodon], ["bluesky", publishBluesky]]) {
 		const published = new Set(state[name]);
@@ -263,13 +267,13 @@ async function selfTest() {
 	console.log(`[social] next: ${formatPost(newest).text}`);
 	console.log(`[social] next on Mastodon:\n${formatMastodonPost(newest).text}`);
 
-	assert.equal(documentPathForFile("content/religioustheory/posts/hello.md"), "/religioustheory/posts/hello/");
-	assert.equal(documentPathForFile("content/religioustheory/live/hello.md"), "/religioustheory/live/hello/");
-	assert.equal(documentPathForFile("content/archives/25.2/valentini.md"), "/archives/25.2/valentini/");
-	assert.equal(documentPathForFile("content/religioustheory/posts/hello.njk"), "");
+	assert.equal(documentPathForFile("src/content/religioustheory/posts/hello.md"), "/religioustheory/posts/hello/");
+	assert.equal(documentPathForFile("src/content/religioustheory/live/hello.md"), "/religioustheory/live/hello/");
+	assert.equal(documentPathForFile("src/content/archives/25.2/valentini.md"), "/archives/25.2/valentini/");
+	assert.equal(documentPathForFile("src/content/religioustheory/posts/hello.njk"), "");
 	assert.equal(documentPathForFile("eleventy.config.js"), "");
 	const theory = candidates().find((document) => document.path.startsWith("/religioustheory/posts/"));
-	const theoryFile = `content${theory.path.replace(/\/$/, "")}.md`;
+	const theoryFile = `src/content${theory.path.replace(/\/$/, "")}.md`;
 	const matched = freshDocuments([theoryFile, "README.md"], new Set());
 	assert.deepEqual(matched.map((document) => document.path), [theory.path]);
 	assert.deepEqual(freshDocuments([theoryFile], new Set([`${SITE_URL}${theory.path}`])), []);

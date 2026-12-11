@@ -12,7 +12,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "content/**/*.md"
+      - "src/content/**/*.md"
   workflow_dispatch:
 
 permissions:
@@ -64,7 +64,7 @@ jobs:
       - name: Commit record map and state if changed
         run: |
           set -euo pipefail
-          paths="_data/standardSiteRecords.yaml .sequoia-state.json"
+          paths="src/_data/standardSiteRecords.yaml .sequoia-state.json"
           if [ -z "$(git status --porcelain -- $paths)" ]; then
             echo "No Standard.site changes to commit."
             exit 0
@@ -73,7 +73,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- $paths
           msg="chore: sync Standard.site ATProto records"
-          if git diff --cached --quiet -- _data/standardSiteRecords.yaml; then
+          if git diff --cached --quiet -- src/_data/standardSiteRecords.yaml; then
             msg="$msg [skip netlify]"
           fi
           git commit -m "$msg"
@@ -90,6 +90,6 @@ jobs:
         with:
           name: standard-site-state
           path: |
-            _data/standardSiteRecords.yaml
+            src/_data/standardSiteRecords.yaml
             .sequoia-state.json
           if-no-files-found: ignore

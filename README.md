@@ -4,17 +4,19 @@
 Developed by Adam DJ Brett
 
 ## Working locally
+
+- Site source lives in `src/`. Eleventy and Build Awesome read `src/content/`, with shared templates in `src/_includes/` and data in `src/_data/`. `src/public/` and `src/css/` supply the published assets. Build output goes to `_site/`.
 - `npm run dev` serves a quick build (5 items per collection) on http://localhost:8080; `npm run dev:full` serves everything.
-- `npm run build` is the production build: tests → `nanoids:check` → `check.mjs pre` → Eleventy. CSS purge/minify, Pagefind and the post-build checks run inside Eleventy's `eleventy.after` hook (`eleventy.config.js`), production builds only; a failing check fails the build.
+- `npm run build` runs the tests and starts Eleventy. Its production build hooks validate nanoids, Standard.site, and CMS config before rendering, then optimize CSS, index Pagefind, and verify the generated site. A failing check fails the build.
 - `npm test` runs the script tests; the build runs them too.
 
 ## Sitemap + IndexNow
-- The OAI-PMH feed, its records index, the DOAJ feed and the citation sitemaps are built, not tracked: `_data/oaiFeeds.js` computes them and `content/sitemaps/oai-feeds.11ty.js` writes them byte-exact under `_site/sitemaps/`.
+- `src/_data/oaiFeeds.js` computes the OAI-PMH feed, records index, DOAJ feed, and citation sitemaps. `src/content/sitemaps/oai-feeds.11ty.js` writes them under `_site/sitemaps/`.
 - Build-time sitemap integrity check: `npm run sitemaps:check`; OAI-PMH protocol checks over the built feed: `npm run oai:validate` (both also run inside the build).
 
 ## Standard.site / AT Protocol
-- `npm run sequoia:publish` is what the workflow runs; only new or edited documents are written (staged files carry their existing AT-URI, so the CLI skips the rest). `npm run sequoia:publish:dry` shows the plan without touching the PDS. `npm run sequoia:sync` is the repair path: it pulls AT-URIs back from the PDS into `_data/standardSiteRecords.yaml` when the workflow's commit step failed — do not run it until the orphaned records are pruned (`npm run sequoia:prune` lists them; `node scripts/sequoia.mjs prune --max 4000` deletes, by hand, within the PDS rate budget).
-- The `atproto:` line in content front matter is a frozen legacy copy; nothing reads it. `_data/standardSiteRecords.yaml` is the only source of `<link rel="site.standard.document">`.
+- `npm run sequoia:publish` is what the workflow runs; only new or edited documents are written (staged files carry their existing AT-URI, so the CLI skips the rest). `npm run sequoia:publish:dry` shows the plan without touching the PDS. `npm run sequoia:sync` is the repair path: it pulls AT-URIs back from the PDS into `src/_data/standardSiteRecords.yaml` when the workflow's commit step failed — do not run it until the orphaned records are pruned (`npm run sequoia:prune` lists them; `node scripts/sequoia.mjs prune --max 4000` deletes, by hand, within the PDS rate budget).
+- `src/_data/standardSiteRecords.yaml` supplies `<link rel="site.standard.document">`. The `atproto:` line in older front matter is a legacy copy.
 
 ## Credits
 Full list with licenses in [CREDITS.md](CREDITS.md). In short:

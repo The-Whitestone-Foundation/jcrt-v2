@@ -10,9 +10,9 @@ on:
   push:
     branches: [main, master]
     paths:
-      - 'content/archives/**'
-      - 'content/religioustheory/posts/**'
-      - '_data/legacy-ris-dates.json'
+      - 'src/content/archives/**'
+      - 'src/content/religioustheory/posts/**'
+      - 'src/_data/legacy-ris-dates.json'
 
 concurrency:
   group: dispatch-citations

@@ -1,8 +1,7 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import { parseFrontMatter, readYaml } from '../scripts/lib/frontmatter.mjs';
-import { walkFiles, isMarkdown } from '../scripts/lib/walk.mjs';
-import { documentPathFor } from '../scripts/lib/paths.mjs';
+import { readFrontMatter, readYaml } from '../../scripts/lib/frontmatter.mjs';
+import { walkFiles, isMarkdown } from '../../scripts/lib/walk.mjs';
+import { documentPathFor } from '../../scripts/lib/paths.mjs';
 import { splitAuthors, authorSlug } from './authorSlug.js';
 import { stripMarkdown } from './markdownTitle.js';
 
@@ -68,25 +67,25 @@ export function makeRecord(data, issueData, context) {
 }
 
 export function loadBibliography(root = process.cwd()) {
-  const meta = readYaml(path.join(root, '_data/metadata.yaml'));
+  const meta = readYaml(path.join(root, 'src/_data/metadata.yaml'));
   const baseUrl = String(meta.url || 'https://jcrt.org').replace(/\/$/, '');
   const filesUrl = String(meta.files_url || baseUrl).replace(/\/$/, '');
   const authors = {};
-  for (const file of walkFiles(path.join(root, 'content/authors'), { match: isMarkdown })) {
-    const { data } = parseFrontMatter(fs.readFileSync(file, 'utf8'));
+  for (const file of walkFiles(path.join(root, 'src/content/authors'), { match: isMarkdown })) {
+    const { data } = readFrontMatter(file);
     const entry = { ...data, url: `${baseUrl}/authors/${path.basename(file, '.md')}/` };
     for (const name of [data.name, data.title, path.basename(file, '.md')]) if (name) authors[authorSlug(name)] = entry;
   }
   const issues = {}, records = {};
-  for (const file of walkFiles(path.join(root, 'content/archives'), { match: name => /^index\.(?:njk|md)$/.test(name) })) {
+  for (const file of walkFiles(path.join(root, 'src/content/archives'), { match: name => /^index\.(?:njk|md)$/.test(name) })) {
     const slug = path.basename(path.dirname(file)); if (!/^\d+\.\d+$/.test(slug)) continue;
-    const { data } = parseFrontMatter(fs.readFileSync(file, 'utf8'));
+    const { data } = readFrontMatter(file);
     issues[slug] = { ...data, url: `${baseUrl}/archives/${slug}/` };
   }
   for (const directory of ['archives', 'religioustheory/posts', 'religioustheory/live']) {
-    for (const file of walkFiles(path.join(root, 'content', directory), { match: isMarkdown })) {
-      const { data, body } = parseFrontMatter(fs.readFileSync(file, 'utf8'));
-      const rel = path.relative(path.join(root, 'content'), file);
+    for (const file of walkFiles(path.join(root, 'src/content', directory), { match: isMarkdown })) {
+      const { data, body } = readFrontMatter(file);
+      const rel = path.relative(path.join(root, 'src/content'), file);
       const url = documentPathFor(rel, data); if (!url) continue;
       const archive = directory === 'archives';
       const issueData = archive ? issues[rel.split('/')[1]] || {} : {};

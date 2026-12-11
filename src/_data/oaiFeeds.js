@@ -7,7 +7,6 @@
 // from the live site at request time; the path is unchanged.
 //
 // Env: OAI_REPOSITORY_NAME, OAI_ADMIN_EMAIL.
-import fs from "node:fs";
 import path from "node:path";
 import { isCcBy, rightsText } from "../_config/license.js";
 import { subjectLabels } from "../_config/subjects.js";
@@ -18,14 +17,14 @@ import {
 	OAI_METADATA_PREFIX,
 	OAI_PHILOSOPHY_SET,
 	renderStaticListRecordsResponse,
-} from "../scripts/lib/oai-pmh.mjs";
-import { parseFrontMatter } from "../scripts/lib/frontmatter.mjs";
-import { archiveIssueIndexPath } from "../scripts/lib/paths.mjs";
-import { walkFiles, isMarkdown } from "../scripts/lib/walk.mjs";
+} from "../../scripts/lib/oai-pmh.mjs";
+import { readFrontMatter } from "../../scripts/lib/frontmatter.mjs";
+import { archiveIssueIndexPath } from "../../scripts/lib/paths.mjs";
+import { walkFiles, isMarkdown } from "../../scripts/lib/walk.mjs";
 
 const ROOT = process.cwd();
-const ARCHIVES_DIR = path.join(ROOT, "content", "archives");
-const THEORY_DIRS = ["posts", "live"].map((directory) => path.join(ROOT, "content", "religioustheory", directory));
+const ARCHIVES_DIR = path.join(ROOT, "src", "content", "archives");
+const THEORY_DIRS = ["posts", "live"].map((directory) => path.join(ROOT, "src", "content", "religioustheory", directory));
 const BASE_URL = "https://jcrt.org";
 const FILES_URL = "https://files.jcrt.org";
 
@@ -100,7 +99,7 @@ function getIssueMeta(issueSlug, cache) {
 	if (cache.has(issueSlug)) return cache.get(issueSlug);
 	let meta = {};
 	try {
-		meta = parseFrontMatter(fs.readFileSync(archiveIssueIndexPath(ARCHIVES_DIR, issueSlug), "utf8")).data;
+		meta = readFrontMatter(archiveIssueIndexPath(ARCHIVES_DIR, issueSlug)).data;
 	} catch {
 		meta = {};
 	}
@@ -119,7 +118,7 @@ function readArchiveEntries() {
 
 		const slug = path.basename(filePath, ".md");
 		if (slug === "index") continue;
-		const { data } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+		const { data } = readFrontMatter(filePath);
 		if (!data || typeof data !== "object") continue;
 
 		const issueMeta = getIssueMeta(issueSlug, cache);
@@ -163,7 +162,7 @@ function readArchiveEntries() {
 
 function readTheoryEntries() {
 	return THEORY_DIRS.flatMap(walkMarkdown).flatMap((filePath) => {
-		const { data } = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+		const { data } = readFrontMatter(filePath);
 		if (!data || typeof data !== "object") return [];
 		const slug = String(data.slug || path.basename(filePath, ".md")).trim();
 		const title = String(data.title || "").trim();

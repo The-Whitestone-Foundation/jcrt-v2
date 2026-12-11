@@ -6,6 +6,20 @@ import fs from "node:fs";
 import * as yaml from "js-yaml";
 
 const FRONT_MATTER = /^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/;
+let buildCache;
+
+export function cacheFrontMatterForBuild(enabled) {
+	buildCache = enabled ? new Map() : undefined;
+}
+
+// Build callers share parsed files. Standalone commands and watch builds read fresh data.
+export function readFrontMatter(filePath) {
+	const cached = buildCache?.get(filePath);
+	if (cached) return cached;
+	const parsed = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+	buildCache?.set(filePath, parsed);
+	return parsed;
+}
 
 /**
  * @param {string} source  full file contents

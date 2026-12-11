@@ -1,5 +1,5 @@
-import { bibliographyPage, loadBibliography, parsePageRange, jsonLd } from './_config/bibliography.js';
-import "./_config/polyfills.js";
+import { bibliographyPage, loadBibliography, parsePageRange, jsonLd } from './src/_config/bibliography.js';
+import "./src/_config/polyfills.js";
 
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import pluginSyntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
@@ -8,14 +8,15 @@ import markdownIt from "markdown-it";
 import markdownItAnchor from "markdown-it-anchor";
 import markdownItFootnote from "markdown-it-footnote";
 import pluginTOC from "eleventy-plugin-toc";
-import pluginFilters from "./_config/filters.js";
-import { authorSlug, splitAuthors } from "./_config/authorSlug.js";
-import { renderInlineMarkdown, stripMarkdown } from "./_config/markdownTitle.js";
+import pluginFilters from "./src/_config/filters.js";
+import { authorSlug, splitAuthors } from "./src/_config/authorSlug.js";
+import { renderInlineMarkdown, stripMarkdown } from "./src/_config/markdownTitle.js";
 import Image from "@11ty/eleventy-img";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { DateTime } from "luxon";
+import { cacheFrontMatterForBuild } from "./scripts/lib/frontmatter.mjs";
 
 const require = createRequire(import.meta.url);
 const osCompat = require("node:os");
@@ -32,7 +33,7 @@ if (typeof osCompat.availableParallelism !== "function") {
 
 const imageDimensionCache = new Map();
 const resolveImagePathCache = new Map();
-const metadataYamlPath = path.join(process.cwd(), "_data", "metadata.yaml");
+const metadataYamlPath = path.join(process.cwd(), "src", "_data", "metadata.yaml");
 const cacheDirPath = path.join(process.cwd(), ".cache");
 const TIME_ZONE = "America/New_York";
 const siteFilesUrl = getFilesUrlFromMetadata();
@@ -133,12 +134,12 @@ function resolveImagePath(src) {
 	}
 	if (!normalized || /^https?:\/\//i.test(normalized) || normalized.startsWith("data:")) return null;
 	const withoutLeadingSlash = normalized.startsWith("/") ? normalized.slice(1) : normalized;
-	const publicPath = path.join(process.cwd(), "public", withoutLeadingSlash);
+	const publicPath = path.join(process.cwd(), "src", "public", withoutLeadingSlash);
 	if (fs.existsSync(publicPath)) {
 		resolveImagePathCache.set(normalized, publicPath);
 		return publicPath;
 	}
-	const rootPath = path.join(process.cwd(), withoutLeadingSlash);
+	const rootPath = path.join(process.cwd(), "src", withoutLeadingSlash);
 	if (fs.existsSync(rootPath)) {
 		resolveImagePathCache.set(normalized, rootPath);
 		return rootPath;
@@ -448,19 +449,22 @@ function pagefindGlob() {
 }
 
 async function runPagefind() {
-	const { spawn } = await import("node:child_process");
-	await new Promise((resolve, reject) => {
-		const child = spawn("node_modules/.bin/pagefind", [
-			"--site", "_site",
-			"--glob", pagefindGlob(),
-			"--force-language", "en",
-			"--root-selector", "[data-pagefind-body]",
-			"--exclude-selectors", ".tag-list,aside,[data-pagefind-ignore],.keywords,.categories",
-			"--quiet",
-		], { stdio: "inherit" });
-		child.on("error", reject);
-		child.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`pagefind exited with code ${code}`))));
-	});
+	const { createIndex, close } = await import("pagefind");
+	const check = ({ errors }) => {
+		if (errors.length) throw new Error(`Pagefind: ${errors.join("; ")}`);
+	};
+	try {
+		const created = await createIndex({
+			forceLanguage: "en",
+			rootSelector: "[data-pagefind-body]",
+			excludeSelectors: [".tag-list", "aside", "[data-pagefind-ignore]", ".keywords", ".categories"],
+		});
+		check(created);
+		check(await created.index.addDirectory({ path: "_site", glob: pagefindGlob() }));
+		check(await created.index.writeFiles({ outputPath: "_site/pagefind" }));
+	} finally {
+		await close();
+	}
 }
 
 export default async function (eleventyConfig) {
@@ -532,7 +536,7 @@ export default async function (eleventyConfig) {
 	eleventyConfig.addGlobalData("benchIssue", benchIssue);
 
 	if (isBenchMode) {
-		const archivesRoot = path.join(process.cwd(), "content", "archives");
+		const archivesRoot = path.join(process.cwd(), "src", "content", "archives");
 		try {
 			const issueDirs = fs
 				.readdirSync(archivesRoot, { withFileTypes: true })
@@ -551,7 +555,7 @@ export default async function (eleventyConfig) {
 		eleventyConfig.ignores.add("feed/**");
 	}
 	if (process.env.USE_LATEST_ISSUE === "1") {
-		const archivesRoot = path.join(process.cwd(), "content", "archives");
+		const archivesRoot = path.join(process.cwd(), "src", "content", "archives");
 		let latestIssue = "";
 		try {
 			const issueDirs = fs
@@ -685,8 +689,8 @@ export default async function (eleventyConfig) {
 	// Copy the entire public/ tree (including favicon.ico, .well-known, sitemaps, etc.)
 	// so nothing in public/ is accidentally omitted from _site/.
 	eleventyConfig
-		.addPassthroughCopy({ "public": "." })
-		.addPassthroughCopy({ "css/bs.css": "css/bs.css" });
+		.addPassthroughCopy({ "src/public": "." })
+		.addPassthroughCopy({ "src/css/bs.css": "css/bs.css" });
 	// Thumbnails generated by eleventy-img are cached in .cache/thumbnails
 	// and copied into _site so they are served directly (before proxy rules).
 	eleventyConfig.addPassthroughCopy({ ".cache/thumbnails": "images/thumbnails" });
@@ -698,7 +702,7 @@ export default async function (eleventyConfig) {
 		}
 	});
 
-	eleventyConfig.addWatchTarget("css/**/*.css");
+	eleventyConfig.addWatchTarget("src/css/**/*.css");
 
 	// The sidebar is driven entirely by `metadata.sidebar.*` global data — it has no
 	// per-page inputs, and hashing the rendered `<section id="sidebar-container">` across a
@@ -851,14 +855,26 @@ export default async function (eleventyConfig) {
 	eleventyConfig.addFilter("parsePageRange", parsePageRange);
 	eleventyConfig.addFilter("jsonLd", jsonLd);
 	let bibliographyIndex;
-	eleventyConfig.on("eleventy.before", () => { bibliographyIndex = null; });
+	const getBibliography = () => (bibliographyIndex ||= loadBibliography());
+	eleventyConfig.on("eleventy.before", async ({ runMode, outputMode }) => {
+		bibliographyIndex = null;
+		const production = runMode === "build" && outputMode === "fs";
+		cacheFrontMatterForBuild(production);
+		if (!production) return;
+		const [{ ensureNanoids }, { pre }] = await Promise.all([
+			import("./scripts/generate-nanoids.mjs"),
+			import("./scripts/check.mjs"),
+		]);
+		ensureNanoids({ check: true });
+		await pre(getBibliography());
+	});
 
 	// Production post-build, in-process (there is no separate orchestrator): purge + minify the
 	// CSS, index with Pagefind, and run the three checks that read _site. The three are
 	// independent, so they overlap. A throw here fails the Eleventy process (exit 1), which is
 	// what gates the deploy. Dev/serve runs skip all of it.
-	eleventyConfig.on("eleventy.after", async ({ runMode }) => {
-		if (runMode !== "build") return;
+	eleventyConfig.on("eleventy.after", async ({ runMode, outputMode }) => {
+		if (runMode !== "build" || outputMode !== "fs") return;
 		const started = Date.now();
 		const timed = async (name, work) => {
 			const t = Date.now();
@@ -872,12 +888,13 @@ export default async function (eleventyConfig) {
 		const times = await Promise.all([
 			timed("css", async () => { await purgeFiles(); optimizeFiles(); }),
 			timed("pagefind", runPagefind),
-			timed("checks", async () => { await sitemaps(); await oai([]); await bibliography([]); }),
+			timed("checks", async () => { await sitemaps(); await oai([]); await bibliography([], getBibliography()); }),
 		]);
+		cacheFrontMatterForBuild(false);
 		console.log(`[build] after Eleventy: ${times.join(" ∥ ")} (${((Date.now() - started) / 1000).toFixed(1)}s wall)`);
 	});
 	eleventyConfig.addFilter("bibliographyPage", (page, collections, title) =>
-		bibliographyPage(bibliographyIndex ||= loadBibliography(), page, collections, title));
+		bibliographyPage(getBibliography(), page, collections, title));
 	eleventyConfig.addFilter("preferWebp", function (value) {
 		if (!value) return value;
 		const src = String(value);
@@ -1027,7 +1044,7 @@ export default async function (eleventyConfig) {
 	});
 	eleventyConfig.addCollection("authors", function (collectionApi) {
 		return collectionApi
-			.getFilteredByGlob("content/authors/*.md")
+			.getFilteredByGlob("src/content/authors/*.md")
 			.filter((item) => isPublishedItem(item?.data))
 			.sort((a, b) => {
 				const nameA = (a.data.name || a.data.title || "").toLowerCase();
@@ -1036,7 +1053,7 @@ export default async function (eleventyConfig) {
 			});
 	});
 	eleventyConfig.addCollection("theoryPosts", function(collectionApi) {
-	  return collectionApi.getFilteredByGlob("content/religioustheory/**/*")
+	  return collectionApi.getFilteredByGlob("src/content/religioustheory/**/*")
 	    .filter(item => {
 	      if (!isPublishedItem(item?.data)) return false;
 	      const isRootIndex = item.inputPath.endsWith("religioustheory/index.html") || 
@@ -1062,11 +1079,11 @@ export default async function (eleventyConfig) {
 		};
 
 		const blogPosts = collectionApi
-			.getFilteredByGlob("content/blog/*.md")
+			.getFilteredByGlob("src/content/blog/*.md")
 			.filter((item) => isPublishedItem(item?.data));
 
 		const theoryPosts = collectionApi
-			.getFilteredByGlob("content/religioustheory/posts/*.md")
+			.getFilteredByGlob("src/content/religioustheory/posts/*.md")
 			.filter((item) => isPublishedItem(item?.data));
 
 		return [...blogPosts, ...theoryPosts].sort((a, b) => getTime(b) - getTime(a));
@@ -1077,11 +1094,11 @@ export default async function (eleventyConfig) {
 	eleventyConfig.addCollection("archives", function (collectionApi) {
 		if (isBenchMode) {
 			return collectionApi
-				.getFilteredByGlob(`content/archives/${benchIssue}/**/*.md`)
+				.getFilteredByGlob(`src/content/archives/${benchIssue}/**/*.md`)
 				.filter((item) => item.fileSlug !== "index" && isPublishedItem(item?.data));
 		}
 		return collectionApi
-			.getFilteredByGlob("content/archives/**/*.md")
+			.getFilteredByGlob("src/content/archives/**/*.md")
 			.filter((item) => item.fileSlug !== "index" && isPublishedItem(item?.data));
 	});
 
@@ -1091,7 +1108,7 @@ export default async function (eleventyConfig) {
 			.filter((p) => {
 				if (!isPublishedItem(p?.data)) return false;
 				const ip = String(p?.inputPath || "");
-				return /^\.\/content\/archives\/[^/]+\/index\.(?:njk|md)$/.test(ip) && p?.url;
+				return /^\.\/src\/content\/archives\/[^/]+\/index\.(?:njk|md)$/.test(ip) && p?.url;
 			})
 			.map((p) => {
 				const key = archiveIssueSortKey(p.inputPath, p.url);
@@ -1113,13 +1130,13 @@ export default async function (eleventyConfig) {
 	// scanned all 831 archive items on each of 68 issue pages, recomputing the sort key for
 	// the ~820 it then discarded.
 	//
-	// Keys match what both templates already derive: `./content/archives/<issue>/`.
+	// Keys match what both templates already derive: `./src/content/archives/<issue>/`.
 	// getFilteredByGlob preserves collections.all ordering, so a template that stable-sorts
 	// this bucket gets the same result as stable-sorting the full collection and filtering.
 	eleventyConfig.addCollection("archiveArticlesByIssue", function (collectionApi) {
 		const buckets = {};
 
-		for (const item of collectionApi.getFilteredByGlob("content/archives/**/*.md")) {
+		for (const item of collectionApi.getFilteredByGlob("src/content/archives/**/*.md")) {
 			if (!isPublishedItem(item?.data)) continue;
 
 			const inputPath = String(item?.inputPath || "");
@@ -1149,7 +1166,7 @@ export default async function (eleventyConfig) {
 
 	eleventyConfig.addCollection("blog", function (collectionApi) {
 		return collectionApi
-			.getFilteredByGlob("content/blog/*.md")
+			.getFilteredByGlob("src/content/blog/*.md")
 			.filter((item) => isPublishedItem(item?.data))
 			.sort((a, b) => b.date - a.date);
 	});
@@ -1211,13 +1228,13 @@ export default async function (eleventyConfig) {
 		};
 
 		const archives = collectionApi
-			.getFilteredByGlob("content/archives/**/*.md")
+			.getFilteredByGlob("src/content/archives/**/*.md")
 			.filter((p) => p.fileSlug !== "index" && isPublishedItem(p?.data))
 			.filter((p) => p?.url && p.url.startsWith("/archives/"))
-			.filter((p) => !(bibliographyIndex ||= loadBibliography()).records[p.url]?.releaseDatePending);
+			.filter((p) => !getBibliography().records[p.url]?.releaseDatePending);
 
 		const blog = collectionApi
-			.getFilteredByGlob("content/blog/*.md")
+			.getFilteredByGlob("src/content/blog/*.md")
 			.filter((p) => isPublishedItem(p?.data))
 			.map((p) => {
 				if (p?.url) return p;
@@ -1227,8 +1244,8 @@ export default async function (eleventyConfig) {
 			});
 
 		const religioustheory = [
-			...collectionApi.getFilteredByGlob("content/religioustheory/posts/*.md"),
-			...collectionApi.getFilteredByGlob("content/religioustheory/live/*.md"),
+			...collectionApi.getFilteredByGlob("src/content/religioustheory/posts/*.md"),
+			...collectionApi.getFilteredByGlob("src/content/religioustheory/live/*.md"),
 		]
 			.filter((p) => isPublishedItem(p?.data))
 			.filter((p) => p?.url && p.url.startsWith("/religioustheory/"));
@@ -1334,7 +1351,7 @@ export const config = {
 	htmlTemplateEngine: "njk",
 
 	dir: {
-		input: "content", // default: "."
+		input: "src/content",
 		includes: "../_includes", // default: "_includes" (`input` relative)
 		data: "../_data", // default: "_data" (`input` relative)
 	},

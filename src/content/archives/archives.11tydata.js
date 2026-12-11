@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as yaml from "js-yaml";
 import { isCcBy } from "../../_config/license.js";
-import { archiveIssueIndexPath } from "../../scripts/lib/paths.mjs";
+import { archiveIssueIndexPath } from "../../../scripts/lib/paths.mjs";
 
 const issueMetaCache = new Map();
 
@@ -10,7 +10,7 @@ let _filesUrl;
 function getFilesUrl() {
   if (_filesUrl !== undefined) return _filesUrl;
   try {
-    const raw = fs.readFileSync(path.join(process.cwd(), "_data", "metadata.yaml"), "utf8");
+    const raw = fs.readFileSync(path.join(process.cwd(), "src", "_data", "metadata.yaml"), "utf8");
     const parsed = yaml.load(raw);
     _filesUrl = String(parsed?.files_url || "").trim().replace(/\/+$/, "") || "";
   } catch { _filesUrl = ""; }
@@ -21,7 +21,7 @@ function readIssueMetadata(issue) {
   if (!issue) return null;
   if (issueMetaCache.has(issue)) return issueMetaCache.get(issue);
 
-  const issueIndexPath = archiveIssueIndexPath(path.join(process.cwd(), "content", "archives"), issue);
+  const issueIndexPath = archiveIssueIndexPath(path.join(process.cwd(), "src", "content", "archives"), issue);
   if (!fs.existsSync(issueIndexPath)) {
     issueMetaCache.set(issue, null);
     return null;

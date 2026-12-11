@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { parseFrontMatter, readYaml } from "../scripts/lib/frontmatter.mjs";
-import { walkFiles } from "../scripts/lib/walk.mjs";
-import { normalizeUrl } from "../scripts/lib/paths.mjs";
+import { readFrontMatter, readYaml } from "../../scripts/lib/frontmatter.mjs";
+import { walkFiles } from "../../scripts/lib/walk.mjs";
+import { normalizeUrl } from "../../scripts/lib/paths.mjs";
 
 const ROOT = process.cwd();
-const CONTENT_DIR = path.join(ROOT, "content");
-const METADATA_FILE = path.join(ROOT, "_data", "metadata.yaml");
+const CONTENT_DIR = path.join(ROOT, "src", "content");
+const METADATA_FILE = path.join(ROOT, "src", "_data", "metadata.yaml");
 const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg)$/i;
 
 const walkContentFiles = (rootDir) =>
@@ -44,8 +44,7 @@ export default function filesAssetIndex() {
 
 	const files = walkContentFiles(CONTENT_DIR);
 	for (const filePath of files) {
-		const src = fs.readFileSync(filePath, "utf8");
-		const { data } = parseFrontMatter(src);
+		const { data } = readFrontMatter(filePath);
 		if (!data || typeof data !== "object") continue;
 		if (data.published === false) continue;
 

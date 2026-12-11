@@ -51,7 +51,7 @@ test("every staged document with a mapped URI has a .sequoia-state.json entry", 
 	const root = path.resolve(import.meta.dirname, "..");
 	const stageDir = path.join(root, ".sequoia", "content");
 	if (!fs.existsSync(stageDir)) return t.skip(".sequoia/content not staged");
-	const records = readYaml(path.join(root, "_data", "standardSiteRecords.yaml"));
+	const records = readYaml(path.join(root, "src", "_data", "standardSiteRecords.yaml"));
 	const state = JSON.parse(fs.readFileSync(path.join(root, ".sequoia-state.json"), "utf8"));
 	const missing = [];
 	for (const file of fs.readdirSync(stageDir)) {

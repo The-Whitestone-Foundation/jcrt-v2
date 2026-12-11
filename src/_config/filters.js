@@ -368,7 +368,7 @@ eleventyConfig.addCollection("issueList", function(collectionApi) {
 });
 
 eleventyConfig.addCollection("onlyIssues", function(collectionApi) {
-    return collectionApi.getFilteredByGlob("content/archives/**/index.{njk,md}").sort((a, b) => {
+    return collectionApi.getFilteredByGlob("src/content/archives/**/index.{njk,md}").sort((a, b) => {
         const aKey = `${String(a.data.season).padStart(3, '0')}.${String(a.data.issue).padStart(3, '0')}`;
         const bKey = `${String(b.data.season).padStart(3, '0')}.${String(b.data.issue).padStart(3, '0')}`;
         return bKey.localeCompare(aKey);
@@ -377,7 +377,7 @@ eleventyConfig.addCollection("onlyIssues", function(collectionApi) {
 }
 if (!isLeanBuild) {
 eleventyConfig.addCollection("archivesSorted", function(collectionApi) {
-  const items = collectionApi.getFilteredByGlob("content/archives/**/*.md")
+  const items = collectionApi.getFilteredByGlob("src/content/archives/**/*.md")
     .filter(item => !item.inputPath.endsWith('/index.md'));
 
   return items.sort((a, b) => {

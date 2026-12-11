@@ -17,7 +17,7 @@
 // remaining files are processed by folder, alphabetically.
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 import { nanoid } from "nanoid";
 import { walkFiles, isMarkdown } from "./lib/walk.mjs";
@@ -28,11 +28,7 @@ const NANOID_SIZE = 7;
 const newNanoid = () => nanoid(NANOID_SIZE);
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONTENT_DIR = path.join(REPO_ROOT, "content");
-
-const flags = new Set(process.argv.slice(2));
-const CHECK = flags.has("--check");
-const STAGED = flags.has("--staged");
+const CONTENT_DIR = path.join(REPO_ROOT, "src", "content");
 
 const walk = (dir) => walkFiles(dir, { match: isMarkdown });
 
@@ -81,15 +77,14 @@ function stagedContentMd() {
 		String(res.stdout || "")
 			.split(/\r?\n/)
 			.map((s) => s.trim())
-			.filter((p) => p.startsWith("content/") && p.endsWith(".md"))
+			.filter((p) => p.startsWith("src/content/") && p.endsWith(".md"))
 			.map((p) => path.join(REPO_ROOT, p)),
 	);
 }
 
-function main() {
+export function ensureNanoids({ check = false, staged = false } = {}) {
 	if (!fs.existsSync(CONTENT_DIR)) {
-		console.error(`[nanoids] content dir not found: ${CONTENT_DIR}`);
-		process.exit(1);
+		throw new Error(`[nanoids] content dir not found: ${CONTENT_DIR}`);
 	}
 
 	const allFiles = walk(CONTENT_DIR);
@@ -98,17 +93,23 @@ function main() {
 	// --staged mode) and flag any duplicates already committed.
 	const used = new Set();
 	const duplicates = [];
+	const missingIds = new Map();
 	for (const file of allFiles) {
-		const { value } = inspect(fs.readFileSync(file, "utf8").split("\n"));
-		if (!value) continue;
+		const lines = fs.readFileSync(file, "utf8").split("\n");
+		const info = inspect(lines);
+		const { value } = info;
+		if (!value) {
+			missingIds.set(file, { lines, info });
+			continue;
+		}
 		if (used.has(value)) duplicates.push({ file, value });
 		else used.add(value);
 	}
 
-	let targets = allFiles;
-	if (STAGED) {
-		const staged = stagedContentMd();
-		targets = allFiles.filter((f) => staged.has(f));
+	let targets = [...missingIds.keys()];
+	if (staged) {
+		const stagedFiles = stagedContentMd();
+		targets = targets.filter((file) => stagedFiles.has(file));
 	}
 
 	const assigned = [];
@@ -116,15 +117,13 @@ function main() {
 	const noFrontmatter = [];
 
 	for (const file of order(targets)) {
-		const lines = fs.readFileSync(file, "utf8").split("\n");
-		const info = inspect(lines);
-		if (info.value) continue; // already has a stable id
+		const { lines, info } = missingIds.get(file);
 		if (!info.hasFrontmatter) {
 			noFrontmatter.push(file);
 			continue;
 		}
 
-		if (CHECK) {
+		if (check) {
 			missing.push(file);
 			continue;
 		}
@@ -148,20 +147,19 @@ function main() {
 	for (const d of duplicates) console.warn(`[nanoids] DUPLICATE id ${d.value} -> ${rel(d.file)}`);
 	for (const f of noFrontmatter) console.warn(`[nanoids] no front matter, skipped: ${rel(f)}`);
 
-	if (CHECK) {
+	if (check) {
 		for (const f of missing) console.error(`[nanoids] MISSING nanoid: ${rel(f)}`);
 		if (missing.length || duplicates.length) {
-			console.error(
+			throw new Error(
 				`[nanoids] check failed: ${missing.length} missing, ${duplicates.length} duplicate(s). ` +
 					`Run \`npm run nanoids:generate\` and commit the result.`,
 			);
-			process.exit(1);
 		}
 		console.log(`[nanoids] check passed: all content pages have a unique id (new ids use ${NANOID_SIZE} characters).`);
 		return;
 	}
 
-	if (STAGED && assigned.length) {
+	if (staged && assigned.length) {
 		spawnSync("git", ["add", "--", ...assigned.map((a) => rel(a.file))], {
 			cwd: REPO_ROOT,
 			stdio: "inherit",
@@ -175,4 +173,12 @@ function main() {
 	);
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+	const flags = new Set(process.argv.slice(2));
+	try {
+		ensureNanoids({ check: flags.has("--check"), staged: flags.has("--staged") });
+	} catch (error) {
+		console.error(error.message);
+		process.exitCode = 1;
+	}
+}

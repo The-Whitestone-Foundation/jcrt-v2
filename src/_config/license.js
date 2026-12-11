@@ -8,7 +8,7 @@ import * as yaml from "js-yaml";
 let cached;
 export function siteLicense() {
 	if (!cached) {
-		const raw = fs.readFileSync(path.join(process.cwd(), "_data", "metadata.yaml"), "utf8");
+		const raw = fs.readFileSync(path.join(process.cwd(), "src", "_data", "metadata.yaml"), "utf8");
 		cached = yaml.load(raw)?.license || {};
 	}
 	return cached;

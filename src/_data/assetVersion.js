@@ -18,7 +18,7 @@ function getAssetContentHash() {
 
 	for (const relativePath of VERSIONED_FILES) {
 		try {
-			const absolutePath = path.join(process.cwd(), relativePath);
+			const absolutePath = path.join(process.cwd(), "src", relativePath);
 			hash.update(relativePath);
 			hash.update(fs.readFileSync(absolutePath));
 			hashedAny = true;
@@ -33,7 +33,7 @@ function getAssetContentHash() {
 function getLatestAssetMtime() {
 	return VERSIONED_FILES.reduce((latest, relativePath) => {
 		try {
-			const absolutePath = path.join(process.cwd(), relativePath);
+			const absolutePath = path.join(process.cwd(), "src", relativePath);
 			const stat = fs.statSync(absolutePath);
 			return Math.max(latest, Math.trunc(stat.mtimeMs));
 		} catch {
