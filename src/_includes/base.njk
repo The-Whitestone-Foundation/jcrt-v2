@@ -27,8 +27,8 @@
     {% set pagefindWeight = "0.2" %}
   {% endif %}
 {% endif %}
-{# ponytail: home and /authors/ are not entries; their h-cards must stay top-level for the representative h-card rule. #}
-<main class="{% if page.url != '/' and not (page.url or '').startsWith('/authors/') %}h-entry {% endif %}site-container"{% if searchIndex == false %} data-pagefind-ignore{% else %} data-pagefind-body{% if pagefindWeight %} data-pagefind-weight="{{ pagefindWeight }}"{% endif %}{% endif %}>
+{# ponytail: only post and article layouts set mfEntry, so listings, home and /authors/ keep their h-feeds and h-cards top-level. #}
+<main class="{% if mfEntry %}h-entry {% endif %}site-container"{% if searchIndex == false %} data-pagefind-ignore{% else %} data-pagefind-body{% if pagefindWeight %} data-pagefind-weight="{{ pagefindWeight }}"{% endif %}{% endif %}>
 {{ content | safe }}
 </main>
 <footer class="site-footer mt-5 pt-3" data-pagefind-ignore>
