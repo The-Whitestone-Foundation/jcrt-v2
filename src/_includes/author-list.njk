@@ -13,7 +13,7 @@ layout: base.njk
         {%- set authorName = a.data.name or a.data.title -%}
         {%- set authorThumb = (a.data.image | ensureImage('/images/jcrt.svg')) if a.data.image else ('/images/jcrt.svg') -%}
         <article class="jcrt-card jcrt-author-card h-card">
-          <a class="jcrt-card-media p-url" href="{{ a.url }}" title="{{ authorName }}">
+          <a class="jcrt-card-media u-url" href="{{ a.url }}" title="{{ authorName }}">
             <img class="jcrt-card-image u-photo"
                  alt="{{ authorName }}"
                  src="{{ authorThumb | preferWebp }}"
@@ -25,7 +25,7 @@ layout: base.njk
           </a>
           <div class="jcrt-card-body">
             <h2 class="jcrt-card-title">
-              <a class="p-name p-url" href="{{ a.url }}">{{ authorName }}</a>
+              <a class="p-name u-url" href="{{ a.url }}">{{ authorName }}</a>
             </h2>
             {%- if a.data.affiliation or a.data.organization or a.data.description %}
               <p class="jcrt-card-excerpt">{{ a.data.affiliation or a.data.organization or a.data.description }}</p>

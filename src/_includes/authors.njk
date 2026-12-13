@@ -10,26 +10,29 @@ layout: base.njk
         {% set authorKey = page.fileSlug %}
         {% set authorKeySlug = authorKey | authorSlug %}
         {% set postsByAuthor = tagIndex.authors.all.map[authorKeySlug] or tagIndex.authors.all.map[authorKey] or [] %}
+        {% set hasPhoto = image and image != '/images/jcrt-open-graph.webp' %}{# the authors.11tydata.js default is a placeholder, not a photo #}
+        <div class="h-card">
         <h1 class="p-name text-center"><strong><span class="none text-dark">{{ title }}</span></strong></h1>
+        <data class="u-url u-uid" value="{{ metadata.url }}{{ page.url }}"></data>
 
         {% if postsByAuthor.length %}
           <div class="text-center text-secondary mb-5">
             {% set authorProfileImage = (image | ensureImage('/images/jcrt.svg')) if image else ('/images/jcrt.svg') %}
-            <img class="img-thumb rounded-circle mb-3 reading-author-image" alt="{{ title }}" width="150" height="150"
+            <img class="img-thumb rounded-circle mb-3 reading-author-image{% if hasPhoto %} u-photo{% endif %}" alt="{{ title }}" width="150" height="150"
                  src="{{ authorProfileImage | preferWebp }}" data-fallback-src="{{ authorProfileImage }}" onerror="if(this.dataset.fallbackAttempted){this.onerror=null;this.src='/images/jcrt.svg';}else{this.dataset.fallbackAttempted='1';this.src=this.dataset.fallbackSrc||'/images/jcrt.svg';}"/>
             {% set authorMeta = affiliation or description %}
             {% if authorMeta %}
               <h2 class="h5 text-primary text-uppercase mb-3">{{ authorMeta }}</h2>
             {% endif %}
             {% if bio %}
-              <p class="lead italic mb-3">{{ bio }}</p>
+              <p class="lead italic mb-3 p-note">{{ bio }}</p>
             {% elif description and description != authorMeta %}
               <p class="lead italic mb-3">{{ description }}</p>
             {% endif %}
           
           {% if orcid and orcid != "/" %}
             <div class="mb-3">
-              <a href="{{ orcid }}" target="_blank" class="text-decoration-none text-dark small">
+              <a href="{{ orcid }}" target="_blank" rel="me" class="text-decoration-none text-dark small u-url">
                 <svg class="icon-svg me-1" style="color:#a6ce39" aria-hidden="true"><use href="#ai-orcid"/></svg><span class="visually-hidden">ORCID</span>
                 {{ orcid | replace("https://orcid.org/", "") }}
               </a>
@@ -51,11 +54,12 @@ layout: base.njk
         <ul class="list-unstyled mb-0 mt-2 ms-1">
           {% for s in social %}
             <li class="mb-1">
+              {% set isWeb = s.url and s.url.startsWith('http') %}
               <a href="{{ s.url | default('#') }}"
                  title="{{ s.title }}"
                  target="_blank"
-                 rel="noopener"
-                 class="text-decoration-none text-dark small"
+                 rel="{% if isWeb %}me {% endif %}noopener"
+                 class="text-decoration-none text-dark small{% if isWeb %} u-url{% endif %}"
                  aria-label="{{ s.title }} of {{ title }}">
                 <svg class="icon-svg me-1" aria-hidden="true"><use href="#{{ s.icon | iconId }}"/></svg>
                 {{ (s.url | mainDomain) or s.title }}
@@ -66,11 +70,12 @@ layout: base.njk
       </details>
     {% else %}
       {% for s in social %}
+        {% set isWeb = s.url and s.url.startsWith('http') %}
         <a href="{{ s.url | default('#') }}"
            title="{{ s.title }}"
            target="_blank"
-           rel="noopener"
-           class="text-decoration-none text-dark me-3"
+           rel="{% if isWeb %}me {% endif %}noopener"
+           class="text-decoration-none text-dark me-3{% if isWeb %} u-url{% endif %}"
            aria-label="{{ s.title }} of {{ title }}">
           <svg class="icon-svg" aria-hidden="true"><use href="#{{ s.icon | iconId }}"/></svg>
           <span class="small ms-1">{{ (s.url | mainDomain) or s.title }}</span>
@@ -88,19 +93,24 @@ layout: base.njk
               {% endif %}
             </p>
           </div>
+        {% endif %}
+        </div>
 
+        {% if postsByAuthor.length %}
           <hr/>
           <div class="row mt-4">
             {% for b in postsByAuthor %}
-              <div class="col-md-4 col-lg-4 p-3 p-md-4"> 
+              <div class="col-md-4 col-lg-4 p-3 p-md-4 h-entry">
                 <div class="img-zoom-container mb-3">
-                  <a href="{{ b.url }}" title="{{ b.title | stripMd }}">
+                  <a href="{{ b.url }}" class="u-url" title="{{ b.title | stripMd }}">
                     {% set authorPostImage = (b.image | ensureImage('/images/jcrt-open-graph.webp')) if b.image else ('/images/jcrt-open-graph.webp') %}
                     <img class="img-post rounded" alt="{{ b.title | stripMd }}" src="{{ authorPostImage | preferWebp }}" data-fallback-src="{{ authorPostImage }}" {% imageAttrs authorPostImage, 640, 360 %} loading="lazy" decoding="async" onerror="if(this.dataset.fallbackAttempted){this.onerror=null;this.src='/images/jcrt-open-graph.webp';}else{this.dataset.fallbackAttempted='1';this.src=this.dataset.fallbackSrc||'/images/jcrt-open-graph.webp';}"/>
                   </a>
                 </div>
-                <h3 class="h5"><strong>{{ b.title | mdInline | safe }}</strong></h3>
-                <p class="small text-muted">
+                <h3 class="h5 p-name"><strong>{{ b.title | mdInline | safe }}</strong></h3>
+                {% if b.date %}<data class="dt-published" value="{{ b.date | htmlDateString }}"></data>{% endif %}
+                <a class="p-author h-card" href="{{ page.url }}" hidden>{{ title }}</a>
+                <p class="small text-muted p-summary">
                   {{ b.description }}
                 </p>
                 <p>

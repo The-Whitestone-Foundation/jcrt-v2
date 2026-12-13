@@ -45,6 +45,7 @@
 
         {% set heading = ("Volume " ~ displayVolume ~ ", Number " ~ displayIssue) if isMarkdownIssue else (jsonEntry.title or title) %}
         <h1 class="jcrt-article-title p-name">{{ heading | mdInline | safe }}</h1>
+        <data class="u-url" value="{{ metadata.url }}{{ page.url }}"></data>
 
         {% if isIssueIndex %}
           {% set issueImage = (image | ensureImage('/images/jcrt-open-graph.webp')) if image else ('/images/logos/jcrt.svg') %}
@@ -92,17 +93,17 @@
 
         {% set authorRaw = jsonEntry.author or author %}
         {% if authorRaw %}
-          <div class="jcrt-article-byline p-author h-card">
+          <div class="jcrt-article-byline">
             {% set authorNames = authorRaw | splitAuthors %}
             <span class="fw-bold text-dark">
               {%- for aName in authorNames -%}
                 {% set authorObj = collections.authors | getAuthorObj(aName) %}
                 {%- if (aName | lower) in ["editors", "editor"] -%}
-                  <a href="/editors/" class="text-decoration-underline text-dark hover-primary p-name u-url">{{ aName }}</a>
+                  <a href="/editors/" class="text-decoration-underline text-dark hover-primary p-author h-card">{{ aName }}</a>
                 {%- elif authorObj -%}
-                  <a href="{{ authorObj.url }}" class="text-decoration-underline text-dark hover-primary p-name u-url">{{ aName }}</a>
+                  <a href="{{ authorObj.url }}" class="text-decoration-underline text-dark hover-primary p-author h-card">{{ aName }}</a>
                 {%- else -%}
-                  <span class="p-name">{{ aName }}</span>
+                  <span class="p-author h-card">{{ aName }}</span>
                 {%- endif -%}
                 {%- if not loop.last -%}; {% endif -%}
               {%- endfor -%}
@@ -115,7 +116,7 @@
           {% set coverDateOnly = archiveBib and archiveBib.publicationDate and archiveBib.publicationDate.length < 10 %}
           {% if coverDateOnly or displayDate %}
             <span>
-              <span{% if not coverDateOnly %} class="dt-published"{% endif %}>{% if hasArticleMeta %}<svg class="icon-svg" aria-hidden="true"><use href="#fa-calendar"/></svg>{% else %}<i class="bi bi-calendar3"></i>{% endif %} {{ (archiveBib.coverDate or archiveBib.publicationDate) if coverDateOnly else (displayDate | postDate) }}</span>
+              <span class="dt-published"><data class="value" value="{{ archiveBib.publicationDate if coverDateOnly else (displayDate | htmlDateString) }}"></data>{% if hasArticleMeta %}<svg class="icon-svg" aria-hidden="true"><use href="#fa-calendar"/></svg>{% else %}<i class="bi bi-calendar3"></i>{% endif %} {{ (archiveBib.coverDate or archiveBib.publicationDate) if coverDateOnly else (displayDate | postDate) }}</span>
               {% if hasArticleMeta and displayDoiUrl %}
                 <span aria-hidden="true"> | </span><svg class="icon-svg" aria-hidden="true"><use href="#ai-doi"/></svg> <a href="{{ displayDoiUrl }}">{{ displayDoiUrl | replace("https://", "") }}</a>
               {% endif %}
@@ -156,7 +157,7 @@
       {% if abstract %}
       <section class="jcrt-abstract">
         <h2>Abstract</h2>
-        <div class="serif italic">{{ abstract | markdownify | safe }}</div>
+        <div class="serif italic p-summary">{{ abstract | markdownify | safe }}</div>
       </section>
       {% endif %}
 

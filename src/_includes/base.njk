@@ -27,7 +27,8 @@
     {% set pagefindWeight = "0.2" %}
   {% endif %}
 {% endif %}
-<main class="h-entry site-container"{% if searchIndex == false %} data-pagefind-ignore{% else %} data-pagefind-body{% if pagefindWeight %} data-pagefind-weight="{{ pagefindWeight }}"{% endif %}{% endif %}>
+{# ponytail: home and /authors/ are not entries; their h-cards must stay top-level for the representative h-card rule. #}
+<main class="{% if page.url != '/' and not (page.url or '').startsWith('/authors/') %}h-entry {% endif %}site-container"{% if searchIndex == false %} data-pagefind-ignore{% else %} data-pagefind-body{% if pagefindWeight %} data-pagefind-weight="{{ pagefindWeight }}"{% endif %}{% endif %}>
 {{ content | safe }}
 </main>
 <footer class="site-footer mt-5 pt-3" data-pagefind-ignore>
@@ -43,8 +44,18 @@
       <a href="{{ metadata.site_footer.url5 }}" target="_blank" rel="noopener noreferrer">{{ metadata.site_footer.link5 }}</a>{% if metadata.site_footer.link6 %} |
       <a href="{{ metadata.site_footer.url6 }}" target="_blank" rel="noopener noreferrer">{{ metadata.site_footer.link6 }}</a>{% endif %}
     </p>
+    {% if page.url == '/' %}
+    <div class="h-card" hidden>
+      <a class="p-name u-url u-uid" href="{{ metadata.url }}/">Journal for Cultural and Religious Theory</a>
+      <span class="p-nickname">{{ metadata.title }}</span>
+      <img class="u-photo" src="{{ metadata.url }}/images/logos/icon-512.png" alt="{{ metadata.title }} logo" loading="lazy">
+      <p class="p-note">{{ metadata.sidebar.contact.text }}</p>
+    </div>
+    {% endif %}
     <p class="h-card visually-hidden mb-0">
       <a class="p-name u-url" href="https://thewhitestonefoundation.org/">The Whitestone Foundation</a>
+      <img class="u-photo" src="https://thewhitestonefoundation.org/images/whitestone-logo.png" alt="The Whitestone Foundation logo" loading="lazy" hidden>
+      <span class="p-note" hidden>The Whitestone Foundation dba Whitestone Publications advances public-interest scholarship through open-access publications, programs, and global academic collaboration.</span>
     </p>
   </div>
 </footer>

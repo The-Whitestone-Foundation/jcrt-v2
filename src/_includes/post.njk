@@ -6,9 +6,10 @@ layout: base.njk
   <article class="jcrt-article jcrt-article--post">
     {% include "partials/submenu_row.njk" %}
     <header class="jcrt-article-header">
-      {% if date %}<p class="jcrt-article-meta dt-published">{{ date | readableDate("dd LLLL yyyy") }}</p>{% endif %}
+      {% if date %}<p class="jcrt-article-meta dt-published"><data class="value" value="{{ date | htmlDateString }}"></data>{{ date | readableDate("dd LLLL yyyy") }}</p>{% endif %}
       <h1 class="jcrt-article-title p-name">{{ title }}</h1>
-      {% if description %}<p class="jcrt-article-dek">{{ description }}</p>{% endif %}
+      <data class="u-url" value="{{ metadata.url }}{{ page.url }}"></data>
+      {% if description %}<p class="jcrt-article-dek p-summary">{{ description }}</p>{% endif %}
 
       {% if page.url and page.url.startsWith('/archives/') and author %}
         <p class="jcrt-article-byline">
@@ -93,7 +94,7 @@ layout: base.njk
           {% set currentAuthor = collections.authors | getAuthorObj(trimmedKey) %}
 
           {% if currentAuthor %}
-            <article class="jcrt-author-card-mini h-card">
+            <article class="jcrt-author-card-mini p-author h-card">
               <a href="{{ currentAuthor.url }}" class="jcrt-author-card-mini__media">
                 {% set currentAuthorImage = (currentAuthor.data.image | ensureImage('/images/jcrt.svg')) if currentAuthor.data.image else ('/images/jcrt.svg') %}
                 <img src="{{ currentAuthorImage | preferWebp }}"
