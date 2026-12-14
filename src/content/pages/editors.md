@@ -10,6 +10,7 @@ You can reach the editors by email at <editor@jcrt.org>. Every member of the edi
 - *Senior Editor:* [**Carl A. Raschke**](/authors/carl-raschke/), University of Denver (Denver, Colorado, USA)
 - *Executive Editor:* [**Victor Taylor**](/authors/victor-taylor/), Independent Scholar (USA)
 - *Associate Editor:* [**Adam DJ Brett**](/authors/adam-dj-brett/), American Indian Law Alliance and Syracuse University (Syracuse, New York, USA)
+- *Associate Editor:* [**Kevin D Hujing**](/authors/kevin-d-hujing/), University of Texas at El Paso (El Paso, Texas, USA)
 
 ## Assistant Editors
 - [**Robert Spinelli**](/authors/robert-spinelli/), Independent Scholar (USA)

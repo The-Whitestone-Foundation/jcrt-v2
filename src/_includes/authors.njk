@@ -15,12 +15,15 @@ layout: base.njk
         <h1 class="p-name text-center"><strong><span class="none text-dark">{{ title }}</span></strong></h1>
         <data class="u-url u-uid" value="{{ metadata.url }}{{ page.url }}"></data>
 
-        {% if postsByAuthor.length %}
+        {% set authorMeta = affiliation or description %}
+        {% set hasOrcid = orcid and orcid != "/" %}
+        {% if postsByAuthor.length or hasPhoto or authorMeta or bio or hasOrcid or social.length or button %}
           <div class="text-center text-secondary mb-5">
-            {% set authorProfileImage = (image | ensureImage('/images/jcrt.svg')) if image else ('/images/jcrt.svg') %}
-            <img class="img-thumb rounded-circle mb-3 reading-author-image{% if hasPhoto %} u-photo{% endif %}" alt="{{ title }}" width="150" height="150"
-                 src="{{ authorProfileImage | preferWebp }}" data-fallback-src="{{ authorProfileImage }}" onerror="if(this.dataset.fallbackAttempted){this.onerror=null;this.src='/images/jcrt.svg';}else{this.dataset.fallbackAttempted='1';this.src=this.dataset.fallbackSrc||'/images/jcrt.svg';}"/>
-            {% set authorMeta = affiliation or description %}
+            {% if postsByAuthor.length or hasPhoto %}
+              {% set authorProfileImage = (image | ensureImage('/images/jcrt.svg')) if image else ('/images/jcrt.svg') %}
+              <img class="img-thumb rounded-circle mb-3 reading-author-image{% if hasPhoto %} u-photo{% endif %}" alt="{{ title }}" width="150" height="150"
+                   src="{{ authorProfileImage | preferWebp }}" data-fallback-src="{{ authorProfileImage }}" onerror="if(this.dataset.fallbackAttempted){this.onerror=null;this.src='/images/jcrt.svg';}else{this.dataset.fallbackAttempted='1';this.src=this.dataset.fallbackSrc||'/images/jcrt.svg';}"/>
+            {% endif %}
             {% if authorMeta %}
               <h2 class="h5 text-primary text-uppercase mb-3">{{ authorMeta }}</h2>
             {% endif %}
@@ -30,7 +33,7 @@ layout: base.njk
               <p class="lead italic mb-3">{{ description }}</p>
             {% endif %}
           
-          {% if orcid and orcid != "/" %}
+          {% if hasOrcid %}
             <div class="mb-3">
               <a href="{{ orcid }}" target="_blank" rel="me" class="text-decoration-none text-dark small u-url">
                 <svg class="icon-svg me-1" style="color:#a6ce39" aria-hidden="true"><use href="#ai-orcid"/></svg><span class="visually-hidden">ORCID</span>
@@ -38,10 +41,13 @@ layout: base.njk
               </a>
             </div>
           {% endif %}
+            {% if postsByAuthor.length or social.length %}
             {# div, not <p>: browsers auto-close a <p> at <details> (flow content),
                which forced the post count and the links dropdown onto separate lines. #}
             <div class="d-flex align-items-baseline flex-wrap column-gap-2 mb-3 justify-content-center">
-  <span>{{ postsByAuthor.length }} Posts |</span>
+  {% if postsByAuthor.length %}
+    <span>{{ postsByAuthor.length }} Posts{% if social.length %} |{% endif %}</span>
+  {% endif %}
 
   {% if social %}
     {% if social.length > 1 %}
@@ -84,14 +90,15 @@ layout: base.njk
     {% endif %}
   {% endif %}
 </div>
+            {% endif %}
 
+          {% if button %}
             <p>
-              {% if button %}
-                {% for b in button %}
-                  <a href="{{ b.url }}" class="btn btn-primary me-2 text-white">{{ b.title }}</a>
-                {% endfor %}
-              {% endif %}
+              {% for b in button %}
+                <a href="{{ b.url }}" class="btn btn-primary me-2 text-white">{{ b.title }}</a>
+              {% endfor %}
             </p>
+          {% endif %}
           </div>
         {% endif %}
         </div>
@@ -122,7 +129,7 @@ layout: base.njk
 
         {% else %}
           <div class="text-center p-5">
-            <p class="lead">Nothing Post by <strong>{{ title }}</strong>.</p>
+            <p class="lead">No posts by <strong>{{ title }}</strong> yet.</p>
           </div>
         {% endif %}
 
