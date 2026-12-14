@@ -11319,6 +11319,12 @@
       "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4dlxkwy2d2l",
       "lastPublished": "2026-12-10T19:21:21.892Z",
       "slug": "authors/anna-peterson/"
+    },
+    ".sequoia/content/authors-kevin-d-hujing.md": {
+      "contentHash": "688d3f3e0e6dd0abd793a1415b328fb5abe43017f25c1d11ccf171197a23c98c",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4nkulchfo2l",
+      "lastPublished": "2026-12-14T18:28:25.251Z",
+      "slug": "authors/kevin-d-hujing/"
     }
   },
   "publication": {
