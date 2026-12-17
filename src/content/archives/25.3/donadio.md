@@ -11,6 +11,7 @@ pages: 329-341
 title: The New Sultan? Populism and Democratic Disfigurement in Turkey
 author: Mariam Donadio
 affiliation: Stony Brook University
+orcid: https://orcid.org/0009-0005-0558-7917
 description: Mariam Donadio uses Nadia Urbinati’s account of democratic disfigurement to examine populism,
   representation, and Recep Tayyip Erdoğan’s rise in Turkey.
 pdf: donadio.pdf
