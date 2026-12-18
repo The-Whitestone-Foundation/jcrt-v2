@@ -142,7 +142,7 @@ function changedFiles() {
 function readState() {
 	try {
 		const state = JSON.parse(fs.readFileSync(STATE_FILE, "utf8"));
-		return { mastodon: state.mastodon || [], bluesky: state.bluesky || [] };
+		return { mastodon: state.mastodon || [], bluesky: state.bluesky || [], laterPlace: state.laterPlace || [] };
 	} catch (error) {
 		if (error.code === "ENOENT") return { mastodon: [], bluesky: [] };
 		throw error;
@@ -211,6 +211,10 @@ async function publishBluesky(post) {
 	});
 }
 
+// Only successful public posts go to the private later.place workflow.
+const laterFile = new URL("./later-place.json", import.meta.url);
+const forLater = (now) => centralDay(now) >= "2027-01-01";
+
 async function main() {
 	const files = changedFiles();
 	const fresh = process.env.SOCIAL_PUBLISH_FILES !== undefined || process.argv.includes("--files");
@@ -220,6 +224,7 @@ async function main() {
 	}
 	const state = readState();
 	const errors = [];
+	const later = new Set([...JSON.parse(fs.readFileSync(laterFile, "utf8")), ...(state.laterPlace || [])]);
 	for (const [name, publish] of [["mastodon", publishMastodon], ["bluesky", publishBluesky]]) {
 		const published = new Set(state[name]);
 		const due = fresh ? undefined : queuedPost(name, published);
@@ -233,13 +238,16 @@ async function main() {
 			try {
 				await publish(post);
 				state[name].push(post.url);
+				if (forLater(new Date())) later.add(post.url);
 				console.log(`[social] ${name}: ${post.text}`);
 			} catch (error) {
 				errors.push(Object.assign(new Error(`${name}: ${error.message}`), { transient: error.transient }));
 			}
 		}
 	}
+	state.laterPlace = [...later]; // Recover a failed handoff commit from the publication cache.
 	fs.writeFileSync(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
+	fs.writeFileSync(laterFile, JSON.stringify([...later], null, 2) + "\n");
 	// The unpublished item stays out of state, so the next scheduled run retries it.
 	for (const error of errors.filter((error) => error.transient)) {
 		console.log(`::warning::${error.message.split("\n")[0]} (will retry next run)`);
@@ -249,6 +257,8 @@ async function main() {
 }
 
 async function selfTest() {
+	assert(!forLater(new Date("2027-01-01T05:59Z")));
+	assert(forLater(new Date("2027-01-01T06:00Z")));
 	const recent = { title: "é".repeat(400), path: "/blog/example/", publishedAt: new Date().toISOString() };
 	const recentPost = formatPost(recent);
 	assert.equal(length(recentPost.text), LIMIT);

@@ -12,7 +12,7 @@ on:
       timezone: "America/Chicago"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: publish-social
@@ -62,6 +62,17 @@ jobs:
           ATPROTO_IDENTIFIER: ${{ secrets.ATPROTO_IDENTIFIER }}
           ATPROTO_PASSWORD: ${{ secrets.ATPROTO_PASSWORD }}
         run: node scripts/publish-social.mjs --test && node scripts/publish-social.mjs
+
+      - name: Record published links for later.place
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        run: |
+          git add scripts/later-place.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: record published links for later.place [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
 
       - name: Save publication state
         if: always() && hashFiles('.social-publish-state.json') != ''
