@@ -19,7 +19,7 @@ keywords:
   - arendt
   - hannah
   - aristotle
-  - 1951
+  - "1951"
   - 1712-1778
   - anthony-j
   - bryan-s

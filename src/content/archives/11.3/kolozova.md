@@ -12,7 +12,7 @@ keywords:
   - subjectivity
   - self-philosophy
   - psychoanalysis
-  - 1937
+  - "1937"
   - alienation-philosophy
   - franc-ois
   - laruelle

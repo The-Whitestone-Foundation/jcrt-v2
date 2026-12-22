@@ -16,7 +16,7 @@ keywords:
   - 1906-1975
   - arendt
   - hannah
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - 1564-1616-characters

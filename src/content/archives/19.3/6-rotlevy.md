@@ -15,7 +15,7 @@ keywords:
   - 1892-1940
   - benjamin
   - walter
-  - 1929
+  - "1929"
   - frankfurt-school-of-sociology
   - habermas
   - ju-rgen

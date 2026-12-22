@@ -11,7 +11,7 @@ keywords:
   - protestantism
   - christian
   - civilization
-  - 1949
+  - "1949"
   - slavoj
   - z-iz-ek
   - john

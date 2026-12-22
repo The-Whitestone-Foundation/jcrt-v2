@@ -18,8 +18,8 @@ keywords:
   - jewish-1939-1945
   - 1564-1616-plays
   - theater-and-society
-  - 1963
-  - 1965
+  - "1963"
+  - "1965"
   - ajzenstat
   - drama-criticism
   - horowitz

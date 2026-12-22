@@ -6,7 +6,7 @@ Developed by Adam DJ Brett
 
 - Site source lives in `src/`. Eleventy and Build Awesome read `src/content/`, with shared templates in `src/_includes/` and data in `src/_data/`. `src/public/` and `src/css/` supply the published assets. Build output goes to `_site/`.
 - `npm run dev` serves a quick build (5 items per collection) on http://localhost:8080; `npm run dev:full` serves everything.
-- `npm run build` runs the tests and starts Eleventy. Its production build hooks validate nanoids, Standard.site, and CMS config before rendering, then optimize CSS, index Pagefind, and verify the generated site. A failing check fails the build.
+- `npm run build` runs the tests and starts Eleventy. Its production build hooks validate nanoids, Standard.site, and the Pages CMS config (`.pages.yml`) before rendering, then optimize CSS, index Pagefind, and verify the generated site. A failing check fails the build.
 - `npm test` runs the script tests; the build runs them too.
 - Every push to `main` deploys: `.github/workflows/xmit-deploy.yml` runs `npm run build`, then `scripts/xmit/package.sh` turns `_site/` into `_xmit/jcrt.org/`, which is uploaded to xmit. Response headers and redirects come from `src/public/_headers`, `src/public/_redirects` and `scripts/xmit/redirects.mjs`.
 

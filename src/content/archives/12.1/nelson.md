@@ -16,7 +16,7 @@ keywords:
   - francis
   - art
   - 1895-1963
-  - 1955
+  - "1955"
   - eric-l
   - ernst-hartwig
   - human

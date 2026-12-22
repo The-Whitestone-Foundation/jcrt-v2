@@ -11,7 +11,7 @@ keywords:
   - power-social-sciences
   - political-science-philosophy
   - the
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - subject-philosophy

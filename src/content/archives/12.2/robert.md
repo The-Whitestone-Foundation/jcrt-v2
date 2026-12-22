@@ -14,7 +14,7 @@ keywords:
   - richard
   - peter
   - 1926-2016
-  - 1934
+  - "1934"
   - religion-in-literature
   - schechner
   - shaffer

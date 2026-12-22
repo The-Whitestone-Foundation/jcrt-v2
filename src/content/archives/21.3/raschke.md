@@ -9,8 +9,8 @@ abstract:
 keywords:
   - arthur
   - bradley
-  - 1978
-  - 2022
+  - "1978"
+  - "2022"
   - russian-invasion-of-ukraine
   - volodymyr
   - zelenskyy

@@ -19,10 +19,10 @@ keywords:
   - michel
   - john
   - paul
-  - 1937
+  - "1937"
   - alain
   - badiou
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - the-apostle

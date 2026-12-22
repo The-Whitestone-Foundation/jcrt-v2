@@ -7,7 +7,7 @@ author: "Elijah Prewitt-Davis"
 affilation:
 abstract:
 keywords:
-  - 1949
+  - "1949"
   - slavoj
   - z-iz-ek
   - hegelianism

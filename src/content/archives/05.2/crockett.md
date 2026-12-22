@@ -14,7 +14,7 @@ keywords:
   - long
   - theology-methodology
   - theory-of-religion
-  - 1961
+  - "1961"
   - mccutcheon
   - russell-t
   - religionsgeschichtliche-schule

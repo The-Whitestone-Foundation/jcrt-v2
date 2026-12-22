@@ -12,7 +12,7 @@ keywords:
   - christianity
   - other-philosophy
   - 1901-1981
-  - 1949
+  - "1949"
   - jacques
   - lacan
   - psychoanalysis-and-religion

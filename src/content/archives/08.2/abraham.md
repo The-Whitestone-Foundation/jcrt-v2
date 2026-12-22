@@ -17,9 +17,9 @@ keywords:
   - 2001-2009
   - war-on-terrorism
   - social-conflict
-  - 2001
+  - "2001"
   - september-11-terrorist-attacks
-  - 1928
+  - "1928"
   - chomsky
   - noam-noam-avram
 pdf: abraham.pdf

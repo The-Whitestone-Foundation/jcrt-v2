@@ -13,7 +13,7 @@ keywords:
   - michel
   - marketing-research-and-public-opinion-polling
   - political-attitudes
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - governmentality

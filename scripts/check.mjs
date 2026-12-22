@@ -5,7 +5,7 @@
  *
  *   node scripts/check.mjs pre             standard + cms (before Eleventy; npm run build)
  *   node scripts/check.mjs standard        _data/standardSite.js output + standardSiteRecords.yaml
- *   node scripts/check.mjs cms             every front-matter key is declared in public/admin/config.yml
+ *   node scripts/check.mjs cms             a save in Pages CMS (.pages.yml) would drop no key
  *   node scripts/check.mjs sitemaps        every same-host <loc> in the _site sitemap tree exists (case-exact)
  *   node scripts/check.mjs oai             OAI-PMH protocol checks over the built feed and records index
  *   node scripts/check.mjs bibliography [--verbose]   <meta>/JSON-LD on every built article and collection page
@@ -129,69 +129,82 @@ async function standard(index = loadBibliography()) {
 }
 
 // ================================================================ cms
-// Decap writes back ONLY the fields declared in public/admin/config.yml. Any key present in a
-// content file but missing from its collection's `fields` is dropped the first time an editor
-// saves that entry.
+// Pages CMS rewrites a whole file when an editor saves it. settings.content.merge keeps top-level and
+// nested keys that .pages.yml does not declare, but list items are written from the declared fields
+// only, so an undeclared key inside a list item is lost. That and a missing merge setting fail the
+// build. A value of the wrong type loses nothing but stops the editor from saving, so it only warns.
+
+export function cmsProblems(data, fields, prefix = "") {
+	const lost = [];
+	const blocked = [];
+	const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+	const visit = (object, declared, at, inList) => {
+		if (inList) {
+			const names = new Set(declared.map((field) => field.name));
+			for (const key of Object.keys(object)) if (!names.has(key)) lost.push(`${at}${key}`);
+		}
+		for (const field of declared) {
+			const value = object[field.name];
+			const where = `${at}${field.name}`;
+			if (value === undefined || value === null || value === "") {
+				if (field.required) blocked.push(`${where} is required`);
+				continue;
+			}
+			if (field.list && !Array.isArray(value)) {
+				blocked.push(`${where} must be a list`);
+				continue;
+			}
+			for (const item of field.list ? value : [value]) {
+				if (field.type === "object") {
+					if (isObject(item)) visit(item, field.fields, `${where}${field.list ? "[]" : ""}.`, inList || Boolean(field.list));
+					else blocked.push(`${where} must be an object`);
+				} else if (field.type === "number") {
+					if (!Number.isFinite(typeof item === "string" && item.trim() ? Number(item) : item)) blocked.push(`${where} must be a number`);
+				} else if (field.type === "boolean") {
+					if (typeof item !== "boolean") blocked.push(`${where} must be true or false`);
+				} else if (typeof item !== "string") {
+					blocked.push(`${where} must be text; quote ${JSON.stringify(item)}`);
+				} else if (field.type === "select" && !field.options.values.some((option) => (option.value ?? option) === item)) {
+					blocked.push(`${where} has no option ${JSON.stringify(item)}`);
+				}
+			}
+		}
+	};
+	visit(data, fields, prefix, false);
+	return { lost, blocked };
+}
 
 async function cms() {
-	const CONFIG = path.join(ROOT, "src", "public", "admin", "config.yml");
-	const cfg = yaml.load(fs.readFileSync(CONFIG, "utf8"));
+	// CORE_SCHEMA, as in Pages CMS: dates stay text.
+	const load = (source) => yaml.load(source, { schema: yaml.CORE_SCHEMA }) ?? {};
+	const cfg = load(fs.readFileSync(path.join(ROOT, ".pages.yml"), "utf8"));
 	let failures = 0;
+	let warnings = 0;
+	const fail = (message) => { console.error(`  ${message}`); failures++; };
 
-	const readData = (file) => {
-		if (file.endsWith(".yaml") || file.endsWith(".yml")) return yaml.load(fs.readFileSync(file, "utf8"));
-		return readFrontMatter(file).data;
-	};
-	const check = (file, data, fields, prefix = "") => {
-		if (!data || typeof data !== "object" || Array.isArray(data)) return;
-		const declared = new Map((fields || []).map((f) => [f.name, f]));
-		for (const [key, value] of Object.entries(data)) {
-			const field = declared.get(key);
-			if (!field) {
-				console.error(`  undeclared: ${path.relative(ROOT, file)} :: ${prefix}${key}`);
-				failures++;
-				continue;
-			}
-			if (field.widget === "object" && field.fields) check(file, value, field.fields, `${prefix}${key}.`);
-			if (field.widget === "list" && field.fields && Array.isArray(value)) {
-				for (const item of value) check(file, item, field.fields, `${prefix}${key}[].`);
+	if (cfg.settings?.content?.merge !== true) fail("settings.content.merge must be true: without it a save deletes undeclared keys");
+	for (const entry of cfg.content) {
+		const full = path.join(ROOT, entry.path);
+		if (!fs.existsSync(full)) {
+			fail(`missing path: ${entry.path}`);
+			continue;
+		}
+		const files = entry.type === "collection" ? walkFiles(full, { match: isMarkdown }) : [full];
+		for (const file of files) {
+			const source = fs.readFileSync(file, "utf8");
+			const data = load(isMarkdown(file) ? source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "" : source);
+			const { lost, blocked } = cmsProblems(data, entry.fields);
+			for (const key of lost) fail(`undeclared list key, lost on save: ${path.relative(ROOT, file)} :: ${key}`);
+			for (const problem of blocked) {
+				console.warn(`  cannot be saved in the CMS yet: ${path.relative(ROOT, file)} :: ${problem}`);
+				warnings++;
 			}
 		}
-	};
-
-	for (const collection of cfg.collections) {
-		if (collection.folder) {
-			const dir = path.join(ROOT, collection.folder);
-			if (!fs.existsSync(dir)) {
-				console.error(`  missing folder: ${collection.folder}`);
-				failures++;
-				continue;
-			}
-			const files = walkFiles(dir, { match: isMarkdown });
-			for (const file of files) {
-				let data;
-				try { data = readData(file); } catch { continue; }
-				check(file, data, collection.fields);
-			}
-			console.log(`${collection.name}: ${files.length} files`);
-		}
-		for (const file of collection.files || []) {
-			const full = path.join(ROOT, file.file);
-			if (!fs.existsSync(full)) {
-				console.error(`  missing file: ${file.file}`);
-				failures++;
-				continue;
-			}
-			check(full, readData(full), file.fields);
-			console.log(`${collection.name}: ${file.file}`);
-		}
+		console.log(`${entry.name}: ${files.length} file(s)`);
 	}
 
-	if (failures) {
-		console.error(`\ncheck-cms-fields: ${failures} undeclared key(s) — editing these entries in the CMS would delete them.`);
-		throw new CheckFailed(`check-cms-fields: ${failures} undeclared key(s).`);
-	}
-	console.log("\ncheck-cms-fields: every front matter key is declared in public/admin/config.yml");
+	if (failures) throw new CheckFailed(`check-cms: ${failures} problem(s) in .pages.yml or the content it edits.`);
+	console.log(`\ncheck-cms: a save in Pages CMS keeps every key (${warnings} warning(s)).`);
 }
 
 // ================================================================ pre

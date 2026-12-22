@@ -7,7 +7,7 @@ author: "Dragos Stoica"
 affilation:
 abstract: "The article focuses on analysis of Gayatri Chakravorty Spivak's approaches over development of religious subaltern identities with societary norms adoption in Hérouxville, Quebec in 2007; and analysis of subaltern persons intellectual conditions by Spivak."
 keywords:
-  - 1942
+  - "1942"
   - gayatri-chakravorty
   - intellectual-development
   - spivak

@@ -2,7 +2,7 @@
 nanoid: "Ur-3d_"
 doi: "10.17613/ezhpc-k5h56"
 atproto:
-article_number: 02
+article_number: "2"
 volume: 1
 issue: 1
 pages: 2-8

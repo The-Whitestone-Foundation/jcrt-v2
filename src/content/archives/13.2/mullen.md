@@ -7,7 +7,7 @@ author: "Gary A. Mullen"
 affilation:
 abstract: "The article explores the pervasiveness of the zombie in popular culture and mass killing, based on the works of philosopher Slavoj Zizek, using the"
 keywords:
-  - 1949
+  - "1949"
   - slavoj
   - z-iz-ek
   - zombies

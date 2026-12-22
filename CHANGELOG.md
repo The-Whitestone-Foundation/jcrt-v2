@@ -92,6 +92,10 @@ Round 3 (same day): under the 60-second Netlify build minute.
 - Measured on the 13:15 deploy: build command 28.2 s, deploy 10.6 s (650 files), "Netlify Build
   completed in 42.3s", 54.1 s end to end. One billed minute per deploy, down from two.
 
+## [00.05.15] — 2026-12-22
+memoizing tags pages
+- Notes: memoizing tags pages.
+
 ## [00.05.14] — 2026-12-22
 Update package.sh
 - Notes: Update package.sh.

@@ -9,16 +9,16 @@ abstract:
 keywords:
   - philosophy-and-theology
   - philosophy
-  - 1949
+  - "1949"
   - slavoj
   - z-iz-ek
   - paul
-  - 1937
+  - "1937"
   - alain
   - badiou
   - boyarin
   - daniel
-  - 1946
+  - "1946"
   - the-apostle
   - saint-theology-anthropology
   - events-philosophy

@@ -19,10 +19,10 @@ keywords:
   - 1930-2004
   - derrida
   - history-philosophy
-  - 1937
+  - "1937"
   - alain
   - badiou
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - subject-philosophy

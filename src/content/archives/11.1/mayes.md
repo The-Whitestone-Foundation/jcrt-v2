@@ -18,14 +18,14 @@ keywords:
   - etc
   - interpretation
   - jesus-christ-person-and-offices
-  - 1949
+  - "1949"
   - slavoj
   - z-iz-ek
   - 1926-1984
   - michel
   - david
   - paul
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - the-apostle

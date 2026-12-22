@@ -9,7 +9,7 @@ abstract:
 keywords:
   - theology
   - duty
-  - 2000
+  - "2000"
   - doctrinal
   - culture-philosophy
   - 1901-1981
@@ -22,7 +22,7 @@ keywords:
   - spinoza
   - phenomenology
   - caputo
-  - 1940
+  - "1940"
   - love-in-religion
   - john-d
   - good

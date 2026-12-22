@@ -7,7 +7,7 @@ author: "Adam Kotsko"
 affilation:
 abstract: "The article explores"
 keywords:
-  - 1949
+  - "1949"
   - slavoj
   - z-iz-ek
   - philosophers

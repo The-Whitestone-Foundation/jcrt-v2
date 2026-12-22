@@ -18,7 +18,7 @@ keywords:
   - stanley
   - ludwig
   - community-and-religion
-  - 1947
+  - "1947"
   - western
   - 1889-1951
   - chakrabarty

@@ -13,7 +13,7 @@ keywords:
   - friedrich-wilhelm
   - nietzsche
   - paul
-  - 1937
+  - "1937"
   - alain
   - badiou
   - the-apostle

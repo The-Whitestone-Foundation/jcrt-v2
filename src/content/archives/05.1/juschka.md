@@ -13,7 +13,7 @@ keywords:
   - self-philosophy
   - knowledge
   - theory-of
-  - 1940
+  - "1940"
   - literary
   - style
   - poststructuralism

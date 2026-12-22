@@ -8,7 +8,7 @@ affilation:
 abstract:
 keywords:
   - theology
-  - 1937
+  - "1937"
   - alain
   - badiou
 pdf: Phelps.pdf

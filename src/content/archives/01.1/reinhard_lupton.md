@@ -2,7 +2,7 @@
 nanoid: "ZoyijV"
 doi: "10.17613/xkth5-aec77"
 atproto:
-article_number: 06
+article_number: "6"
 volume: 1
 issue: 1
 pages: 2-6

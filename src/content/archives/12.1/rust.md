@@ -15,7 +15,7 @@ keywords:
   - human-philosophy
   - human-body-in-religion
   - 1895-1963
-  - 1955
+  - "1955"
   - eric-l
   - ernst-hartwig
   - human

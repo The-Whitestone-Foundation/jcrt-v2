@@ -14,7 +14,7 @@ keywords:
   - globalization-and-religion
   - politics-and-government
   - jacques
-  - 1929
+  - "1929"
   - frankfurt-school-of-sociology
   - habermas
   - ju-rgen

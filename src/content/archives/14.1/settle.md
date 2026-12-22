@@ -8,7 +8,7 @@ affilation:
 abstract: "An essay concerning the theoretical framework of philosopher Alain Badiou which is about theological concept of miracle to explicate the sovereign preservation of the State is presented."
 keywords:
   - miracles
-  - 1937
+  - "1937"
   - alain
   - badiou
 pdf: settle.pdf

@@ -12,9 +12,9 @@ keywords:
   - prayer
   - desire-and-religion
   - knowledge
-  - 1929
+  - "1929"
   - spiritual-exercises
-  - 1951
+  - "1951"
   - american-theologians
   - coakley
   - erotica

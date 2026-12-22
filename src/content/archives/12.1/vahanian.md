@@ -9,7 +9,7 @@ abstract:
 keywords:
   - antisemitism
   - jewish-arab-relations
-  - 1944
+  - "1944"
   - zionism
   - elisabeth
   - holocaust

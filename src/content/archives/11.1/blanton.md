@@ -21,7 +21,7 @@ keywords:
   - subject-philosophy
   - 1922-1975
   - 1933-2023
-  - 1960
+  - "1960"
   - christian-saints-in-art
   - hardt
   - michael
@@ -56,4 +56,5 @@ subjects:
     identifier: "fst01136447"
     uri: "https://id.worldcat.org/fast/1136447"
     category: "topical"
+volume: 11
 ---

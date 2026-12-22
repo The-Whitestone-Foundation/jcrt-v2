@@ -9,7 +9,7 @@ abstract:
 keywords:
   - secularization-theology
   - theologians
-  - 1937
+  - "1937"
   - alain
   - badiou
 pdf: Weaver.pdf

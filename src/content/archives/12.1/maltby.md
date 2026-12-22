@@ -16,7 +16,7 @@ keywords:
   - modern
   - thomas
   - sculpture
-  - 1955
+  - "1955"
   - 1958-2012
   - art-prices
   - art-and-society

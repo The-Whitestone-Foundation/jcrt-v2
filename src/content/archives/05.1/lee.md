@@ -10,7 +10,7 @@ keywords:
   - art-and-religion
   - postmodernism
   - aesthetics
-  - 1934
+  - "1934"
   - 1929-2007
   - baudrillard
   - jean

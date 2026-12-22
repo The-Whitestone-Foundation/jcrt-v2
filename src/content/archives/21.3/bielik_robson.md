@@ -43,4 +43,6 @@ subjects:
     identifier: 'fst01168145'
     uri: 'https://id.worldcat.org/fast/1168145'
     category: 'topical'
+volume: 21
+issue: 3
 ---

@@ -15,7 +15,7 @@ keywords:
   - phenomenology
   - peter
   - sloterdijk
-  - 1947
+  - "1947"
   - object-relations-psychoanalysis
   - space-and-time
   - spatial-behavior

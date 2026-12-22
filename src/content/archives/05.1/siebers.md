@@ -15,7 +15,7 @@ keywords:
   - walter
   - human-figure-in-art
   - study-and-teaching
-  - 2001
+  - "2001"
   - september-11-terrorist-attacks
   - communication-theory
   - film-criticism

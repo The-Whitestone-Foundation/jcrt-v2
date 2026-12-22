@@ -43,4 +43,6 @@ subjects:
     identifier: 'fst01110732'
     uri: 'https://id.worldcat.org/fast/1110732'
     category: 'topical'
+volume: 22
+issue: 2
 ---

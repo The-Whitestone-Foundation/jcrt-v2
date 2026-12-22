@@ -17,10 +17,10 @@ keywords:
   - philosophy-and-theology
   - aesthetics
   - future
-  - 2000
+  - "2000"
   - christianity-and-atheism
   - other-philosophy
-  - 1949
+  - "1949"
   - jacques
   - slavoj
   - z-iz-ek
@@ -38,7 +38,7 @@ keywords:
   - milbank
   - desire
   - infinite
-  - 1976
+  - "1976"
   - ha-gglund
   - hospitality
   - possibility

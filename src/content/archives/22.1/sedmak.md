@@ -48,4 +48,6 @@ subjects:
     identifier: 'fst01137151'
     uri: 'https://id.worldcat.org/fast/1137151'
     category: 'topical'
+volume: 22
+issue: 1
 ---

@@ -18,10 +18,10 @@ keywords:
   - humanities
   - robbins
   - 1899-1979
-  - 1925
+  - "1925"
   - 1927-2012
-  - 1961
-  - 1972
+  - "1961"
+  - "1972"
   - allen
   - f-w-r-francis-william-rutherford
   - gabriel

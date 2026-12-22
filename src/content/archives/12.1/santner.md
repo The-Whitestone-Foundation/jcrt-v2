@@ -11,7 +11,7 @@ keywords:
   - politics-and-government
   - body
   - human-philosophy
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - miller

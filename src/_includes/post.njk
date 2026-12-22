@@ -37,7 +37,7 @@ mfEntry: true
         </div>
       {% endif %}
 
-      {% if social %}
+      {% if social.length %}
         <div class="jcrt-icon-row">
           {% for s in social %}
             <a href="{{ s.url }}" title="{{ s.title }}"><svg class="icon-svg me-2" aria-hidden="true"><use href="#{{ s.icon | iconId }}"/></svg></a>
@@ -45,7 +45,7 @@ mfEntry: true
         </div>
       {% endif %}
 
-      {% if button %}
+      {% if button.length %}
         <div class="jcrt-action-row">
           {% for b in button %}
             <a href="{{ b.url }}" class="btn btn-primary me-2 text-white">{{ b.title }}</a>

@@ -1,0 +1,475 @@
+# Pages CMS configuration for jcrt.org. Editors sign in at https://app.pagescms.org (/admin/ links there).
+# Format: https://pagescms.org/docs/configuration/
+#
+# `merge: true` keeps front matter keys that are not declared below. The machine-owned keys rely on it:
+# nanoid, atproto, subjects, affilation (sic), layout, redirect_from, testdata. Leave them undeclared.
+# Merging does not reach inside lists: every key of a list item must be declared, or a save drops it.
+# `npm run cms:check` checks both.
+#
+# A save also writes `default` (or false, or an empty list) into existing entries that lack the key, so a
+# default must match what the templates do when the key is absent: toc and published are on.
+#
+# Article bodies are `code`, not `rich-text`: the visual editor breaks [^1] footnotes, HTML entities,
+# forms and Nunjucks tags. homepage and blog_index have no body. Saving site_metadata drops the comments in metadata.yaml.
+settings:
+  content:
+    merge: true
+
+media:
+  input: src/public/images
+  output: /images
+  categories: [image]
+  rename: safe
+
+content:
+  - name: archives
+    label: Archives
+    type: collection
+    path: src/content/archives
+    format: yaml-frontmatter
+    operations: { create: true, rename: false, delete: true }
+    filename: "/{volume}.{issue}/{primary}.md"
+    view:
+      primary: title
+      fields: [volume, issue, title, author]
+      sort: [volume, issue, year, title]
+      search: [title, author]
+      default: { sort: volume, order: desc }
+    fields:
+      - { name: article_number, label: Article Number, type: string, description: "Use 01, 02," }
+      - { name: volume, label: Volume, type: number, required: true, description: "Eg: 24" }
+      - { name: issue, label: Issue, type: number, required: true, description: "Eg: 1" }
+      - { name: pages, label: Pages, type: string, description: "Eg: 154-169. Drives citation_firstpage / prism.startingPage." }
+      - { name: year, label: Year, type: number, description: Falls back to the issue index when blank. }
+      - { name: publication_date, label: Publication date precision, type: string, description: Use YYYY when only the publication year is known. }
+      - { name: season, label: Season, type: select, options: { values: [winter, spring, summer, fall, Winter] }, description: Falls back to the issue index when blank. }
+      - { name: sort_id, label: Sort ID, type: number, description: Tie-breaker for the issue table of contents. }
+      - { name: date, label: Date, type: date }
+      - { name: modified, label: Last Modified, type: date, default: "" }
+      - { name: title, label: Title, type: string, required: true }
+      - { name: author, label: Author, type: string, description: Needed for every article. The build fails without it. }
+      - { name: affiliation, label: Affiliation, type: string }
+      - { name: orcid, label: ORCID, type: string, description: Full ORCID URL. }
+      - { name: doi, label: DOI, type: string, description: "Bare DOI, e.g. 10.17613/0bkat-x3c78" }
+      - { name: license, label: License override, type: select, options: { values: [{ label: CC BY 4.0, value: cc-by }, { label: No Creative Commons license, value: none }] } }
+      - { name: description, label: Description, type: text, description: Used for meta description and listing cards. }
+      - { name: image, label: Issue cover URL, type: string }
+      - { name: thumbnail, label: Issue thumbnail URL, type: string }
+      - { name: image_alt, label: Issue cover alt text, type: string }
+      - { name: issue_image_width, label: Issue cover width (px), type: number }
+      - { name: issue_image_height, label: Issue cover height (px), type: number }
+      - { name: use_article_number, label: Use article numbers in issue contents, type: boolean }
+      - { name: abstract, label: Abstract, type: text }
+      - { name: bibliographic_abstract, label: Bibliographic Abstract (metadata only), type: text, description: Abstract emitted into the bibliographic metadata but not shown on the page. Use Abstract for the text readers should see. }
+      - { name: keywords, label: Keywords, type: string, list: true, description: "Slug form, e.g. political-theology. Drives /tags/." }
+      - { name: tags, label: Tags, type: string, list: true, description: "Eleventy collection tags. 'archives' is added automatically." }
+      - { name: pdf, label: PDF File Name, type: string, description: "Needed for every article: the build fails without it. Bare file name only, e.g. crockett.pdf — resolved against files.jcrt.org/archives/<issue>/." }
+      - { name: html_canonical, label: Canonical is the HTML page, type: boolean, description: Leave off to canonicalise to the PDF. }
+      - { name: html_fulltext, label: HTML page carries the full text, type: boolean, description: "On for the early volumes whose whole article lives in this file's body. Marks the entry as full text in the bibliography index." }
+      - { name: published, label: Published, type: boolean, default: true, description: Uncheck to keep the article out of the build. }
+      - { name: body, label: Body, type: code, options: { format: markdown } }
+
+  - name: authors
+    label: Author Profiles
+    type: collection
+    path: src/content/authors
+    format: yaml-frontmatter
+    large: true
+    operations: { create: true, rename: false, delete: true }
+    filename: "{primary}.md"
+    view:
+      primary: name
+      fields: [name, affiliation]
+      sort: [name, affiliation]
+      search: [name, affiliation]
+      default: { sort: name, order: asc }
+    fields:
+      - { name: name, label: Name, type: string, required: true }
+      - { name: given_name, label: Given Name, type: string, description: "Structured name part for schema.org and KCWorks deposits. Split from Name — correct it here when the split is wrong." }
+      - { name: family_name, label: Family Name, type: string, description: Structured name part for schema.org and KCWorks deposits. }
+      - { name: name_suffix, label: Name Suffix, type: string, description: "Jr., III, and the like. Kept out of Family Name so citations sort correctly." }
+      - { name: key, label: Key (slug override), type: string, description: Only set when the author URL must differ from the name slug. }
+      - { name: affiliation, label: Affiliation, type: string }
+      - { name: orcid, label: ORCID, type: string, description: "Full URL, e.g. https://orcid.org/0000-0002-1825-0097" }
+      - { name: bio, label: Biography, type: text }
+      - name: social
+        label: Social Links
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{index}. {title}" } }
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: icon, label: Icon (Font Awesome), type: string, description: "e.g., fa-solid fa-envelope" }
+          - { name: url, label: URL, type: string }
+      - { name: sameAs, label: Same As (authority URIs), type: string, list: true, description: "ISNI, VIAF, Wikidata… one URI per entry. Emitted into schema.org Person." }
+      - { name: body, label: Body, type: rich-text }
+
+  - name: posts
+    label: Blog Posts
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    operations: { create: true, rename: false, delete: true }
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      primary: title
+      fields: [title, date, author]
+      sort: [date, title]
+      search: [title, author]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description, type: text, description: A short summary of the post. }
+      - { name: date, label: Publish Date, type: date, options: { time: true, timezone: America/New_York, format: "yyyy-MM-dd'T'HH:mm:ssXXX" } }
+      - { name: modified, label: Last Modified, type: date, options: { time: true, timezone: America/New_York, format: "yyyy-MM-dd'T'HH:mm:ssXXX" }, default: "", description: "When set, replaces the publish date on the site and in sorting." }
+      - { name: author, label: Author, type: string }
+      - { name: tags, label: Tags, type: string, list: true }
+      - { name: doi, label: DOI, type: string, description: "Bare DOI, e.g. 10.17613/abcde-12345" }
+      - { name: image, label: Featured Image, type: string, description: "Full files.jcrt.org URL or a /images/… path." }
+      - { name: thumbnail, label: Thumbnail, type: string, description: "Full files.jcrt.org URL or a /images/… path." }
+      - { name: toc, label: Show Table of Contents, type: boolean, default: true }
+      - { name: published, label: Published, type: boolean, default: true, description: Uncheck to keep the post out of the build. }
+      - name: social
+        label: Social Links
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{index}. {title}" } }
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: icon, label: Icon (Font Awesome), type: string }
+          - { name: url, label: URL, type: string }
+      - name: button
+        label: Buttons
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{index}. {title}" } }
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: url, label: URL, type: string }
+      - { name: body, label: Body, type: code, options: { format: markdown } }
+
+  - name: religioustheory_posts
+    label: Religious Theory Posts
+    type: collection
+    path: src/content/religioustheory/posts
+    format: yaml-frontmatter
+    operations: { create: true, rename: false, delete: true }
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [title, date, author]
+      sort: [date, title]
+      search: [title, author]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description, type: text }
+      - { name: date, label: Publish Date, type: date, options: { time: true, timezone: America/New_York, format: "yyyy-MM-dd'T'HH:mm:ssXXX" } }
+      - { name: modified, label: Last Modified, type: date, options: { time: true, timezone: America/New_York, format: "yyyy-MM-dd'T'HH:mm:ssXXX" }, default: "", description: "When set, replaces the publish date on the site and in sorting." }
+      - { name: author, label: Author, type: string, required: true }
+      - { name: slug, label: Slug, type: string, description: "Legacy WordPress id or slug. Leave alone on existing posts — URLs depend on it." }
+      - { name: permalink, label: Permalink, type: string, description: "Only set to override the default /religioustheory/posts/<slug>/." }
+      - { name: categories, label: Categories, type: string, list: true }
+      - { name: tags, label: Tags, type: string, list: true, description: "Keep 'theoryPosts' — the collection is built from it." }
+      - { name: keywords, label: Keywords, type: string, list: true }
+      - { name: image, label: Featured Image, type: string }
+      - { name: doi, label: DOI, type: string }
+      - { name: pdf, label: PDF File Name, type: string }
+      - { name: affiliation, label: Affiliation, type: string }
+      - { name: orcid, label: ORCID, type: string }
+      - { name: abstract, label: Abstract, type: text }
+      - { name: bibliographic_abstract, label: Bibliographic Abstract (metadata only), type: text, description: Abstract emitted into the bibliographic metadata but not shown on the page. Use Abstract for the text readers should see. }
+      - { name: toc, label: Show Table of Contents, type: boolean, default: true }
+      - { name: body, label: Body, type: code, options: { format: markdown } }
+
+  - name: religioustheory_live
+    label: Religious Theory Live Archive
+    type: collection
+    path: src/content/religioustheory/live
+    format: yaml-frontmatter
+    operations: { create: false, rename: false, delete: true }
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [title, date, author]
+      sort: [date, title]
+      search: [title, author]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description, type: text }
+      - { name: date, label: Publish Date, type: date }
+      - { name: author, label: Author, type: string }
+      - { name: slug, label: Slug, type: string, description: "URLs depend on it — do not change on existing entries." }
+      - { name: permalink, label: Permalink, type: string }
+      - { name: categories, label: Categories, type: string, list: true }
+      - { name: tags, label: Tags, type: string, list: true }
+      - { name: body, label: Body, type: code, options: { format: markdown } }
+
+  - name: pages
+    label: Static Pages
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    operations: { create: true, rename: false, delete: true }
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [title, permalink]
+      sort: [title]
+      search: [title]
+      default: { sort: title, order: asc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description, type: text }
+      - { name: permalink, label: Permalink, type: string, description: "Example: /about/" }
+      - { name: eleventyExcludeFromCollections, label: Exclude from collections, type: boolean, description: Keeps the page out of collections.all (used by 404.md). }
+      - { name: body, label: Body, type: code, options: { format: markdown } }
+
+  - name: homepage
+    label: Homepage
+    type: file
+    path: src/content/index.md
+    operations: { create: false, delete: false }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description, type: text }
+      - { name: image, label: Image, type: image }
+      - { name: text, label: Hero Text, type: text, description: The main text under the hero image. }
+      - name: button
+        label: Hero Button
+        type: object
+        fields:
+          - { name: text, label: Text, type: string }
+          - { name: url, label: URL, type: string }
+      - name: section
+        label: Featured Section
+        type: object
+        fields:
+          - { name: title, label: Section Title, type: string }
+          - { name: mode, label: Mode, type: string }
+      - name: blog
+        label: Blog Section
+        type: object
+        fields:
+          - { name: title, label: Title, type: string }
+          - name: button
+            label: Button
+            type: object
+            fields:
+              - { name: text, label: Text, type: string }
+              - { name: url, label: URL, type: string }
+
+  - name: blog_index
+    label: Blog Listing Page
+    type: file
+    path: src/content/blog.md
+    operations: { create: false, delete: false }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description, type: text }
+      - name: pagination
+        label: Pagination Settings
+        type: object
+        fields:
+          - { name: data, label: Data Source, type: string, description: Eleventy collection name. Changing this changes what the blog index lists. }
+          - { name: size, label: Page Size, type: number }
+          - { name: reverse, label: Reverse Order, type: boolean }
+
+  - name: site_metadata
+    label: Site Metadata
+    type: file
+    path: src/_data/metadata.yaml
+    operations: { create: false, delete: false }
+    fields:
+      - { name: title, label: Title, type: string }
+      - { name: description, label: Description, type: text }
+      - { name: image, label: Image, type: image }
+      - { name: language, label: Language, type: string }
+      - { name: locale, label: Locale, type: string }
+      - { name: timezone, label: Timezone, type: string, description: "IANA zone, e.g. America/New_York" }
+      - { name: favicon, label: Favicon, type: image }
+      - { name: url, label: URL, type: string }
+      - { name: files_url, label: Files / CDN URL, type: string, description: "e.g. https://files.jcrt.org" }
+      - { name: publisher, label: Publisher, type: string }
+      - { name: publisher_address, label: Publisher Address, type: string }
+      - { name: contact_person, label: Contact Person, type: string }
+      - name: formspree
+        label: Formspree Form IDs
+        type: object
+        fields:
+          - { name: submissions_id, label: Submissions, type: string }
+          - { name: contact_id, label: Contact, type: string }
+          - { name: newsletter_id, label: Newsletter, type: string }
+          - { name: revisions_id, label: Revisions, type: string, description: "While empty, /revisions/ shows the email fallback" }
+      - name: submission_issues
+        label: Submission Issues
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{index}. {issue}" } }
+        description: "Issues offered under 'Under consideration for' on /submissions/ and /revisions/. Remove an issue once its call closes."
+        fields:
+          - { name: issue, label: Issue, type: string, description: e.g. 26.2 }
+          - { name: theme, label: Theme, type: string }
+      - name: standard_site
+        label: Standard.site
+        type: object
+        fields:
+          - { name: enabled, label: Enabled, type: boolean }
+          - { name: handle, label: Handle, type: string }
+          - { name: did, label: DID, type: string }
+          - { name: profile, label: Profile URL, type: string }
+          - { name: publication_at_uri, label: Publication AT URI, type: string }
+          - { name: name, label: Name, type: string }
+          - { name: url, label: URL, type: string }
+          - { name: description, label: Description, type: text }
+      - name: license
+        label: License
+        type: object
+        fields:
+          - { name: name, label: Name, type: string }
+          - { name: long_name, label: Long Name, type: string }
+          - { name: url, label: URL, type: string }
+          - { name: since, label: Applies since (ISO date), type: string, description: Articles dated on/after this are CC BY. }
+          - { name: since_label, label: Applies since (label), type: string }
+      - name: knowledge_graph
+        label: Knowledge Graph
+        type: object
+        fields:
+          - { name: organization_id, label: Organization ID, type: string }
+          - { name: website_id, label: Website ID, type: string }
+          - { name: primary_type, label: Primary Type, type: string }
+          - { name: publisher_id, label: Publisher ID, type: string }
+          - { name: same_as, label: Same As, type: string, list: true }
+      - name: homepage_archive
+        label: Homepage Archive Section
+        type: object
+        fields:
+          - { name: active_tag, label: Active Tag, type: string, description: "Issue key, e.g. 24.1" }
+          - { name: section_title, label: Section Title, type: string }
+          - { name: max_items, label: Max Items, type: number }
+      - name: metasocial
+        label: Metasocial
+        type: object
+        fields:
+          - { name: facebook, label: Facebook, type: string }
+          - { name: twitteruser, label: Twitter User, type: string }
+          - { name: twitter, label: Twitter, type: string }
+          - { name: mastodon, label: Mastodon, type: string, description: "e.g. @jcrt@mastodon.social" }
+          - { name: fediverse, label: Fediverse, type: string, description: "e.g. @whitestone@beep.town" }
+      - name: navbar
+        label: Navbar
+        type: object
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: sub_title, label: Sub Title, type: string }
+          - name: social
+            label: Social Links
+            type: object
+            list: { collapsible: { collapsed: true, summary: "{index}. {title}" } }
+            fields:
+              - { name: title, label: Title, type: string }
+              - { name: icon, label: Icon (Font Awesome), type: string }
+              - { name: url, label: URL, type: string }
+      - name: sidebar
+        label: Sidebar
+        type: object
+        fields:
+          - name: menu
+            label: Menu
+            type: object
+            fields:
+              - { name: title, label: Title, type: string }
+              - name: list
+                label: List Menu
+                type: object
+                list: { collapsible: { collapsed: true, summary: "{index}. {nav}" } }
+                fields:
+                  - { name: nav, label: Nav Text, type: string }
+                  - { name: url, label: URL, type: string }
+                  - name: children
+                    label: Sub-pages
+                    type: object
+                    list: { collapsible: { collapsed: true, summary: "{index}. {nav}" } }
+                    description: "Shown under a chevron; the parent stays a link."
+                    fields:
+                      - { name: nav, label: Nav Text, type: string }
+                      - { name: url, label: URL, type: string }
+          - name: info
+            label: Info Section
+            type: object
+            fields:
+              - name: sections
+                label: Sections
+                type: object
+                list: { collapsible: { collapsed: true, summary: "{index}. {title}" } }
+                fields:
+                  - { name: title, label: Title, type: string }
+                  - name: list
+                    label: List Items
+                    type: object
+                    list: { collapsible: { collapsed: true, summary: "{index}. {text}" } }
+                    fields:
+                      - { name: image, label: Image, type: image }
+                      - { name: text, label: Text, type: text }
+                      - { name: url, label: URL, type: string }
+              - name: button
+                label: Button
+                type: object
+                fields:
+                  - { name: text, label: Text, type: string }
+                  - { name: url, label: URL, type: string }
+          - name: contact
+            label: Contact
+            type: object
+            fields:
+              - { name: title, label: Title, type: string }
+              - { name: text, label: Text, type: text }
+              - name: list
+                label: Contact List
+                type: object
+                list: { collapsible: { collapsed: true, summary: "{index}. {title}" } }
+                fields:
+                  - { name: title, label: Title, type: string }
+                  - { name: icon, label: Icon (Font Awesome), type: string }
+                  - { name: url, label: URL, type: string }
+              - name: social
+                label: Social Links
+                type: object
+                list: { collapsible: { collapsed: true, summary: "{index}. {title}" } }
+                fields:
+                  - { name: title, label: Title, type: string }
+                  - { name: icon, label: Icon (Font Awesome), type: string }
+                  - { name: url, label: URL, type: string }
+                  - { name: me, label: rel=me, type: boolean, description: "Adds rel=\"me\" for Mastodon/fediverse verification" }
+      - name: sidebar_footer
+        label: Sidebar Footer
+        type: object
+        fields:
+          - { name: text, label: Text (HTML allowed), type: text }
+      - name: site_footer
+        label: Site Footer
+        type: object
+        fields:
+          - { name: text, label: Text (HTML allowed), type: text }
+          - { name: year_start, label: Year Start, type: number }
+          - { name: link1, label: Link 1 Label, type: string }
+          - { name: url1, label: Link 1 URL, type: string }
+          - { name: link2, label: Link 2 Label, type: string }
+          - { name: url2, label: Link 2 URL, type: string }
+          - { name: link3, label: Link 3 Label, type: string }
+          - { name: url3, label: Link 3 URL, type: string }
+          - { name: link4, label: Link 4 Label, type: string }
+          - { name: url4, label: Link 4 URL, type: string }
+          - { name: link5, label: Link 5 Label, type: string }
+          - { name: url5, label: Link 5 URL, type: string }
+          - { name: link6, label: Link 6 Label, type: string }
+          - { name: url6, label: Link 6 URL, type: string }
+      - name: site
+        label: Theory Dir
+        type: object
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: description, label: Description, type: text }
+          - { name: url, label: URL, type: string }
+          - { name: author, label: Authors, type: string }
+          - { name: alert, label: Alert, type: code, options: { format: markdown } }
+      - { name: github_user, label: Github User API Religious Theory, type: string }
+      - { name: github_repo, label: Github Repo API Religious Theory, type: string }
+      - { name: branch, label: Github Branch API Religious Theory, type: string }

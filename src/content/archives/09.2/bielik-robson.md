@@ -21,7 +21,7 @@ keywords:
   - freud
   - sigmund
   - sublime
-  - 1969
+  - "1969"
 pdf: bielik-robson.pdf
 sort_id: 05
 volume: 9

@@ -16,7 +16,7 @@ keywords:
   - crypto-jews
   - 1930-2004
   - derrida
-  - 1966
+  - "1966"
   - agata
   - bielik-robson
   - violence-philosophy

@@ -13,9 +13,9 @@ keywords:
   - international-relations
   - civil-religion
   - antonio
-  - 1946
+  - "1946"
   - 1933-2023
-  - 1960
+  - "1960"
   - hardt
   - michael
   - negri

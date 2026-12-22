@@ -58,6 +58,8 @@ subjects:
     identifier: 'fst01067691'
     uri: 'https://id.worldcat.org/fast/1067691'
     category: 'topical'
+volume: 10
+issue: 2
 ---
 [![scan 1](/images/archives/10.2/scan1.webp)](scan1.tiff)
 [![scan 2](/images/archives/10.2/scan2.webp)](scan2.tiff)

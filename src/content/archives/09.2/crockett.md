@@ -11,7 +11,7 @@ keywords:
   - postmodernism
   - messianism
   - the
-  - 1966
+  - "1966"
   - agata
   - bielik-robson
   - psychoanalysis

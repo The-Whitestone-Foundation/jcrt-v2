@@ -9,7 +9,7 @@ abstract:
 keywords:
   - theology
   - nonfiction
-  - 1937
+  - "1937"
   - alain
   - badiou
   - saint-paul-la-fondation-de-l-universalisme-book

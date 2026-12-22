@@ -14,7 +14,7 @@ keywords:
   - friedrich-wilhelm
   - nietzsche
   - radical-orthodoxy-movement
-  - 1972
+  - "1972"
   - doctrinal-methodology
   - conor
   - cunningham

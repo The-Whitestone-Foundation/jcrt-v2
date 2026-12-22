@@ -11,7 +11,7 @@ keywords:
   - christianity-and-culture
   - postmodernism
   - spiritual-life
-  - 2000
+  - "2000"
   - christianity
   - doctrinal
   - wells

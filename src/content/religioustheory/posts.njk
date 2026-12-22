@@ -60,7 +60,7 @@ permalink: "/religioustheory/posts/{% if pagination.pageNumber > 0 %}page/{{ pag
                 </span>
               </p>
 
-              {%- if post.data.categories %}
+              {%- if post.data.categories.length %}
               <div class="d-flex flex-wrap gap-1 mb-2">
                 {%- for cat in post.data.categories %}
                 {%- if isLeanBuild %}

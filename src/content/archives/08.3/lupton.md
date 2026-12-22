@@ -20,7 +20,7 @@ keywords:
   - jewish-1939-1945
   - 1564-1616-characters-shylock
   - theater-and-society
-  - 1500
+  - "1500"
   - 1888-1985
   - jews-history
   - jews-legal-status

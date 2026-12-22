@@ -8,7 +8,7 @@ affilation:
 abstract:
 keywords:
   - ontology
-  - 1937
+  - "1937"
   - alain
   - badiou
   - god-is-dead-book

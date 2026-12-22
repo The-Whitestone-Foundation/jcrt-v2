@@ -15,7 +15,7 @@ keywords:
   - 1906-1995
   - emmanuel
   - le-vinas
-  - 1978
+  - "1978"
   - 1905-1980
   - jean-paul
   - sartre

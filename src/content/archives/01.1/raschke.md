@@ -2,7 +2,7 @@
 nanoid: "vker-4"
 doi: "10.17613/3v9qs-a0p29"
 atproto:
-article_number: 01
+article_number: "1"
 volume: 1
 issue: 1
 pages: 2-9

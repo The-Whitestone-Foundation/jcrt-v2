@@ -18,7 +18,7 @@ keywords:
   - michel
   - paul
   - the-apostle
-  - 1955
+  - "1955"
   - eric-l
   - human
   - santner

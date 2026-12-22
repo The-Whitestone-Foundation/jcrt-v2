@@ -15,7 +15,7 @@ keywords:
   - administration-of-education-programs
   - all-other-miscellaneous-schools-and-instruction
   - educational-support-services
-  - 1940
+  - "1940"
   - ignorant-schoolmaster-five-lessons-in-intellectual-emancipation
   - rancie-re
   - power-social-sciences
@@ -23,7 +23,7 @@ keywords:
   - democracy
   - teacher-student-relationships-religion
   - political-science-philosophy
-  - 1959
+  - "1959"
   - catherine
   - malabou
   - political-science-history

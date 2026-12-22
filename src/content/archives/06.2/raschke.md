@@ -11,7 +11,7 @@ keywords:
   - exchange-theory-sociology
   - postmodernism
   - economics-and-religion
-  - 1949
+  - "1949"
   - jacques
   - psychoanalysis-and-religion
   - religion-philosophy

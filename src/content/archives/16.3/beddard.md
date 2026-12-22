@@ -7,7 +7,7 @@ author: "Ryne Beddard"
 affilation:
 abstract:
 keywords:
-  - 1937
+  - "1937"
   - alain
   - badiou
   - logics-of-worlds-book

@@ -15,7 +15,7 @@ keywords:
   - 1813-1855
   - kierkegaard
   - s-ren
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - fear

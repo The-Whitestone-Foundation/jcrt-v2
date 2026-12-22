@@ -14,10 +14,10 @@ keywords:
   - sovereignty
   - god-attributes
   - caputo
-  - 1942
+  - "1942"
   - agamben
   - giorgio
-  - 1940
+  - "1940"
   - john-d
   - 1937-2002
   - antigone-greek-mythology-in-literature

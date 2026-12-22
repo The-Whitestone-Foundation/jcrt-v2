@@ -15,7 +15,7 @@ keywords:
   - georges
   - jeff
   - technology-and-society
-  - 1961
+  - "1961"
   - 1897-1962
   - bataille
   - fetishism

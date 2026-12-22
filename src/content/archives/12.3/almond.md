@@ -7,7 +7,7 @@ author: "Ian Almond"
 affilation:
 abstract: "The article focuses on analysis of literary work of Bibhutibhushan Banerji based on Messianic as theme for different South Asian literature; and analysis of Baneji's"
 keywords:
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - messianic-era-judaism

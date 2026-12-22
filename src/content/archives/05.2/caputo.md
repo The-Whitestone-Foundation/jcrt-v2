@@ -17,7 +17,7 @@ keywords:
   - derrida
   - religion-study-and-teaching
   - love-in-religion
-  - 1961
+  - "1961"
   - gregg
   - lambert
 pdf: caputo.pdf

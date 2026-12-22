@@ -10,7 +10,7 @@ keywords:
   - theology
   - secularization-theology
   - religion-and-culture
-  - 1900
+  - "1900"
   - theology-methodology
 pdf: robbins.pdf
 sort_id: 01

@@ -8,7 +8,7 @@ affilation:
 abstract:
 keywords:
   - david
-  - 1962
+  - "1962"
   - fight-club-film
   - fincher
   - virilism

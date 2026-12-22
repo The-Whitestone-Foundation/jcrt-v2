@@ -7,7 +7,7 @@ author: "Catherine Walsh; Walter Mignolo; Fernando Herrero; Tink Tinker"
 affilation:
 abstract: "The following is a transcript of the keynote panel session of a three-day international webinar"
 keywords:
-  - 1944
+  - "1944"
   - fernando
   - george-e
   - herrero

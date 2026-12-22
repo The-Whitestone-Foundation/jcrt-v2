@@ -2,7 +2,7 @@
 nanoid: "TdE2v8"
 doi: "10.17613/md8ds-ac773"
 atproto: 'at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3mw73fkmb7t27'
-article_number: 02
+article_number: "2"
 volume: 3
 issue: 3
 pages: 2-7

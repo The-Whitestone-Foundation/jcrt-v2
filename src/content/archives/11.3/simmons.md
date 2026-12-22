@@ -20,8 +20,8 @@ keywords:
   - 1930-2004
   - derrida
   - phenomenology
-  - 1978
-  - 1946
+  - "1978"
+  - "1946"
   - jean-luc
   - marion
   - dalton

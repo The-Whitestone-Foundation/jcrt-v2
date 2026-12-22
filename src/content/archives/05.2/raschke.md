@@ -16,7 +16,7 @@ keywords:
   - derrida
   - fundamentalism-islam
   - islam-and-politics
-  - 2001
+  - "2001"
   - september-11-terrorist-attacks
   - culture-conflict
 pdf: raschke.pdf

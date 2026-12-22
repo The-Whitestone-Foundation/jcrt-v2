@@ -16,7 +16,7 @@ keywords:
   - antonio
   - subject-philosophy
   - 1933-2023
-  - 1960
+  - "1960"
   - hardt
   - michael
   - negri

@@ -26,7 +26,7 @@ keywords:
   - god-sovereignty
   - power-philosophy
   - democracy-and-religion
-  - 2001
+  - "2001"
   - september-11-terrorist-attacks
   - promise-theology
 subjects:

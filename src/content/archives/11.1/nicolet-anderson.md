@@ -12,7 +12,7 @@ keywords:
   - power-social-sciences
   - bible-romans-12-16
   - bible-romans-5-8
-  - 1956
+  - "1956"
   - foucault
   - butler
   - etc

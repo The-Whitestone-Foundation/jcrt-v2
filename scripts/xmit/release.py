@@ -45,7 +45,7 @@ if (site/'_redirects').exists():
   if len(parts)!=3: print('malformed',l[:80]);continue
   a,b,c=parts
   if a==b or a.replace('*',':splat')==b or c in ('410','200'):continue
-  if c!='301':print('other',c);continue
+  if c not in ('301','302'):print('other',c);continue
   if '*' in a and a.endswith('.pdf') and b.endswith(':splat'):b+='.pdf'
   elif '*' in a and '.' in a.split('*')[-1] and b.endswith(':splat'):b+=a.split('*')[-1]
   names=[]
@@ -55,8 +55,8 @@ if (site/'_redirects').exists():
    return '(.*)' if n=='*' else '([^/]+)'
   path='^'+re.sub(r'\*|:[A-Za-z0-9_]+',repl,reg(a))+'$'
   for i,name in enumerate(names):b=b.replace(':'+name,'$'+str(i+1))
-  rules.append((('*' in a or ':' in a),path,b))
- for _,p,b in sorted(rules,key=lambda x:x[0]):
-  lines.extend(['[[redirects]]','from = '+q(p),'to = '+q(b),'permanent = true'])
+  rules.append((('*' in a or ':' in a),path,b,c))
+ for _,p,b,c in sorted(rules,key=lambda x:x[0]):
+  lines.extend(['[[redirects]]','from = '+q(p),'to = '+q(b),'permanent = '+('true' if c=='301' else 'false')])
 print('headers',lines.count('[[headers]]'),'redirects',lines.count('[[redirects]]'))
 (target/'xmit.toml').write_text('\n'.join(lines)+'\n')

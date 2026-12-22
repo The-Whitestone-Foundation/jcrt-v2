@@ -7,7 +7,7 @@ author: "VICTOR TAYLOR; Henry Giroux"
 affilation:
 abstract: 
 keywords:
-  - 1943
+  - "1943"
   - administration-of-general-economic-programs
   - giroux
   - henry-a

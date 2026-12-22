@@ -7,7 +7,7 @@ author: "Joseph Valente"
 affilation:
 abstract: "The article critiques the film"
 keywords:
-  - 1968
+  - "1968"
   - autism
   - docter
   - inside-out-film

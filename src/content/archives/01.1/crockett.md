@@ -19,7 +19,7 @@ keywords:
   - other-philosophy
   - human-body-in-religion
   - 1901-1981
-  - 1949
+  - "1949"
   - jacques
   - lacan
   - psychoanalysis-and-religion

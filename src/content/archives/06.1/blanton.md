@@ -13,7 +13,7 @@ keywords:
   - 1844-1900
   - friedrich-wilhelm
   - nietzsche
-  - 1949
+  - "1949"
   - slavoj
   - z-iz-ek
   - paul

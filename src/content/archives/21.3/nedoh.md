@@ -9,7 +9,7 @@ abstract:
 keywords:
   - social-psychology
   - political-theology
-  - 1949
+  - "1949"
   - slavoj
   - z-iz-ek
   - 1892-1940

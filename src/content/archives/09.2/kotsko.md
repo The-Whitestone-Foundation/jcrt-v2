@@ -16,17 +16,17 @@ keywords:
   - interpretation
   - jesus-christ-crucifixion
   - 1901-1981
-  - 1949
+  - "1949"
   - jacques
   - lacan
   - slavoj
   - z-iz-ek
   - psychoanalysis
   - paul
-  - 1937
+  - "1937"
   - alain
   - badiou
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - the-apostle

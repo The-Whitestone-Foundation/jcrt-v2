@@ -24,14 +24,14 @@ keywords:
   - 1844-1900
   - friedrich-wilhelm
   - nietzsche
-  - 1949
+  - "1949"
   - psychoanalysis-and-religion
   - slavoj
   - z-iz-ek
   - 1926-1984
   - michel
   - paul
-  - 1937
+  - "1937"
   - alain
   - badiou
   - the-apostle

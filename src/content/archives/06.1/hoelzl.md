@@ -15,9 +15,9 @@ keywords:
   - solidarity
   - critical-theory
   - intersubjectivity
-  - 1949
+  - "1949"
   - thomas
-  - 1929
+  - "1929"
   - habermas
   - ju-rgen
   - violence-and-religion

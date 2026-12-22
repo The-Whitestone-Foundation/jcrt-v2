@@ -12,9 +12,9 @@ keywords:
   - lord-s-supper-real-presence
   - political
   - the
-  - 1942
+  - "1942"
   - marxian-economics
-  - 1941
+  - "1941"
   - chauvet
   - eucharistic-prayers
   - exchange

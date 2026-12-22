@@ -11,7 +11,7 @@ keywords:
   - death-of-god-theology
   - secularization-theology
   - william
-  - 1929
+  - "1929"
   - 1927-2018
   - altizer
   - lewis
@@ -24,7 +24,7 @@ keywords:
   - 1919-2004
   - 1924-1998
   - 1924-2012
-  - 1950
+  - "1950"
   - bishop
   - christian-century-periodical
   - cox

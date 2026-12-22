@@ -45,4 +45,6 @@ subjects:
     identifier: 'fst01045995'
     uri: 'https://id.worldcat.org/fast/1045995'
     category: 'topical'
+volume: 22
+issue: 2
 ---

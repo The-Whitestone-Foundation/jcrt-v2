@@ -12,7 +12,7 @@ keywords:
   - political-science-philosophy
   - saint
   - paul
-  - 1937
+  - "1937"
   - alain
   - badiou
   - the-apostle

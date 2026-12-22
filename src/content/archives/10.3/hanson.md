@@ -22,7 +22,7 @@ keywords:
   - kierkegaard
   - s-ren
   - caputo
-  - 1940
+  - "1940"
   - theology-methodology
   - john-d
 pdf: hanson.pdf

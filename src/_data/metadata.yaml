@@ -77,7 +77,7 @@ knowledge_graph:
     - "https://works.hcommons.org/collections/whitestone"
     - "https://wildglobalization.com/"
 homepage_archive: 
-  active_tag: 24.1
+  active_tag: "24.1"
   section_title: From the Archive
   max_items: 3
 

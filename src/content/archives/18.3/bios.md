@@ -2,7 +2,6 @@
 nanoid: "z6mMuC"
 doi: "10.17613/zh4xb-57j35"
 title: Author Bios
-article_number: 00
 affilation:
 abstract:
 keywords: []
@@ -16,6 +15,8 @@ subjects:
     identifier: 'fst01093763'
     uri: 'https://id.worldcat.org/fast/1093763'
     category: 'topical'
+volume: 18
+issue: 3
 ---
 ### **Author Bios**
 

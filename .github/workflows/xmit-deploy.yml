@@ -18,7 +18,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Entries created in Pages CMS have no nanoid, and the build refuses a page without one. Ids must never
+  # change, so they are committed to main. That push does not start another deploy. Only this job can write.
+  nanoids:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Add missing nanoids
+        run: |
+          [ -n "$(grep -rL '^nanoid: *[^ ]' src/content --include='*.md')" ] || exit 0
+          npm ci --ignore-scripts --no-audit --fund=false
+          npm run nanoids:generate
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --no-verify -m "chore: add nanoids to new content" -- src/content
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
+
   deploy:
+    needs: nanoids
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

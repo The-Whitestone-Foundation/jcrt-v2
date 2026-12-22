@@ -9,7 +9,7 @@ abstract:
 keywords:
   - nonfiction
   - the-book
-  - 1937
+  - "1937"
   - alain
   - badiou
   - a-book

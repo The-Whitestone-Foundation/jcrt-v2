@@ -436,6 +436,10 @@
 /submit/ /submissions/ 301
 /wp-login.php / 301
 /administrator/ / 301
+
+# The CMS is hosted at Pages CMS; .pages.yml configures it.
+/admin https://app.pagescms.org/github/The-Whitestone-Foundation/jcrt-v2/main 302
+/admin/ https://app.pagescms.org/github/The-Whitestone-Foundation/jcrt-v2/main 302
 /cdn-cgi/l/email-protection / 410
 /pastissues.shtml /archives/ 301
 /blog/secondpost/ /blog/ 301

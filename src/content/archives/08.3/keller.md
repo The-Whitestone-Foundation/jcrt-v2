@@ -14,7 +14,7 @@ keywords:
   - democracy
   - civilization
   - western
-  - 1953
+  - "1953"
   - cornel
   - democracy-and-religion
   - west

@@ -23,7 +23,7 @@ keywords:
   - richard
   - finite
   - caputo
-  - 1940
+  - "1940"
   - violence-and-religion
   - god-goodness
   - hospitality

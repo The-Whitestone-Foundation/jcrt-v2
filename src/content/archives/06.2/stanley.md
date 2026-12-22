@@ -10,7 +10,7 @@ keywords:
   - interpersonal-relations
   - intimacy-psychology
   - culture-philosophy
-  - 1946
+  - "1946"
   - jean-luc
   - marion
   - infinite

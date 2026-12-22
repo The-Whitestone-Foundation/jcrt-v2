@@ -14,7 +14,7 @@ keywords:
   - liberty
   - democracy
   - difference-philosophy
-  - 1949
+  - "1949"
   - jacques
   - religion-philosophy
   - slavoj
@@ -24,7 +24,7 @@ keywords:
   - derrida
   - martin
   - finite
-  - 1976
+  - "1976"
   - ha-gglund
 pdf: finer.pdf
 sort_id: 09

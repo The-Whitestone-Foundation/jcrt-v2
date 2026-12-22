@@ -20,7 +20,7 @@ keywords:
   - 1804-1872
   - feuerbach
   - ludwig
-  - 1940
+  - "1940"
   - rancie-re
   - religious-literature
   - teachers

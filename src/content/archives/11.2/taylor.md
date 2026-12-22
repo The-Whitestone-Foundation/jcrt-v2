@@ -18,7 +18,7 @@ keywords:
   - body
   - human-philosophy
   - human-body-in-religion
-  - 1949
+  - "1949"
   - slavoj
   - z-iz-ek
   - capitalism-and-religion

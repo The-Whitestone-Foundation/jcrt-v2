@@ -2,7 +2,7 @@
 nanoid: "hSSNhS"
 doi: "10.17613/mj987-tfn48"
 atproto:
-article_number: 09
+article_number: "9"
 volume: 1
 issue: 1
 pages: 2-6

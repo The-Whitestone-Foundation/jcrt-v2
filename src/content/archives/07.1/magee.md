@@ -12,7 +12,7 @@ keywords:
   - truthfulness-and-falsehood
   - consciousness
   - politics-and-government
-  - 1949
+  - "1949"
   - jacques
   - slavoj
   - z-iz-ek

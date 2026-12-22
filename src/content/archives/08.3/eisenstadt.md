@@ -17,7 +17,7 @@ keywords:
   - derrida
   - caputo
   - translations
-  - 1940
+  - "1940"
   - 1564-1616-plays
   - john-d
   - 1564-1616-characters-shylock

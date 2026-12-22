@@ -23,7 +23,7 @@ keywords:
   - 1925-1995
   - deleuze
   - gilles
-  - 1942
+  - "1942"
   - agamben
   - giorgio
   - goodchild

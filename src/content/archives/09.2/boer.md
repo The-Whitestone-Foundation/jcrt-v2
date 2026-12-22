@@ -12,7 +12,7 @@ keywords:
   - marxism
   - psychoanalysis-and-religion
   - communism
-  - 1943
+  - "1943"
   - eagleton
   - good-and-evil
   - radicalism

@@ -17,7 +17,7 @@ keywords:
   - paul
   - caputo
   - the-apostle
-  - 1940
+  - "1940"
   - theology-methodology
   - john-d
   - theology-terminology

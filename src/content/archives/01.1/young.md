@@ -2,7 +2,7 @@
 nanoid: "vJHshV"
 doi: "10.17613/bgfem-qkm05"
 atproto:
-article_number: 08
+article_number: "8"
 volume: 1
 issue: 1
 pages: 2-10

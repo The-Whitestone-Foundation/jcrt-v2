@@ -2,7 +2,7 @@
 nanoid: "EZdRys"
 doi: "10.17613/8mmn7-5bd89"
 atproto:
-article_number: 04
+article_number: "4"
 volume: 1
 issue: 1
 pages: 2-15
