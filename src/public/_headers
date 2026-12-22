@@ -44,11 +44,8 @@
   Access-Control-Allow-Headers: Content-Type, Accept, Range
   Access-Control-Expose-Headers: Content-Length, Content-Range, ETag
 
-# Version-busted component bundles: /pagefind/v/:version/* rewrites to /pagefind/:splat
-# (public/_redirects), and measured on 2026-09-01 the served header was the /pagefind/*
-# max-age=0 above, not this one — so this rule must sit AFTER the wildcard, and the edge
-# TTL for /pagefind/v/ is pinned in a Cloudflare Cache Rule regardless. See
-# jcrt-meta/docs/cloudflare-cache.md.
+# scripts/xmit/release.py turns this file into xmit.toml, but of the /pagefind/ rules it keeps
+# only the one above. The longer lifetimes below are not served by xmit.
 /pagefind/v/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *

@@ -1,9 +1,11 @@
 ---
+eleventyImport:
+  collections: [theoryPosts]
 layout: base.njk
 title: Tags & Categories Archive
 permalink: /religioustheory/taxonomy/index.html
 # Navigation index only: every target here is individually indexed under
-# /religioustheory/categories/ and /religioustheory/tags/, so keeping this tree out of
+# /religioustheory/categories/ and /tags/, so keeping this tree out of
 # the search index and out of the crawl avoids a large block of duplicate Pagefind
 # fragments. The URL and the page itself stay exactly as they were -- the per-term
 # listings moved to /religioustheory/taxonomy/<letter>/ (see taxonomy-letters.njk).
@@ -45,6 +47,6 @@ sitemapIgnore: true
   <p class="small">
     <a class="text-decoration-none" href="/religioustheory/categories/">All categories</a>
     &nbsp;&middot;&nbsp;
-    <a class="text-decoration-none" href="/religioustheory/tags/">All tags</a>
+    <a class="text-decoration-none" href="/tags/">All tags</a>
   </p>
 </div>

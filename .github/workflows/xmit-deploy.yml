@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: read
+  # To read the indexnow-state artifact of an earlier run.
+  actions: read
 
 concurrency:
   group: deploy-xmit
@@ -71,3 +73,31 @@ jobs:
           done
           echo "::error::The upload finished, but jcrt.org is not serving this build."
           exit 1
+
+      # Search engines are told which pages changed. A failure here never fails the deploy: the
+      # saved state stays as it was, so the next deploy announces these pages too.
+      - name: Announce changed pages to IndexNow
+        id: indexnow
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          artifacts="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          # Only main's own runs count: a fork's pull request could upload an artifact of this name.
+          id=$(gh api "$artifacts?name=indexnow-state&per_page=100" --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)] | max_by(.id).id // empty')
+          if [ -n "$id" ]; then
+            gh api "$artifacts/$id/zip" > "$RUNNER_TEMP/indexnow-state.zip"
+            unzip -o "$RUNNER_TEMP/indexnow-state.zip" .indexnow-urls.json
+          fi
+          npm run indexnow:submit
+
+      - name: Save IndexNow state
+        if: steps.indexnow.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: indexnow-state
+          path: .indexnow-urls.json
+          include-hidden-files: true
+          if-no-files-found: error

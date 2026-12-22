@@ -216,13 +216,12 @@
         {% if displayKeywords and displayKeywords.length > 0 %}
         <div class="jcrt-taxonomy-row">
           <span class="jcrt-footer-label">{% if isTheoryPost %}Tags{% else %}Keywords{% endif %}:</span>
-          {% set tagUrlBase = "/religioustheory/tags/" if isTheoryPost else "/archives/keywords/" %}
           {% for keyword in displayKeywords %}
-            {% set hasArchiveKeywordPage = isTheoryPost or (tagIndex and tagIndex.archiveKeywords and tagIndex.archiveKeywords.map and tagIndex.archiveKeywords.map[keyword] and tagIndex.archiveKeywords.map[keyword].length) %}
-            {% if isLeanBuild or not hasArchiveKeywordPage %}
+            {% set keywordUrl = tagIndex.keywords.urls[keyword] %}
+            {% if isLeanBuild or not keywordUrl %}
             <span class="badge bg-light text-dark border fw-normal">{{ keyword }}</span>
             {% else %}
-            <a href="{{ tagUrlBase }}{{ keyword | slugify }}/" class="badge bg-light text-dark border fw-normal text-decoration-none">{{ keyword }}</a>
+            <a href="{{ keywordUrl }}" class="badge bg-light text-dark border fw-normal text-decoration-none">{{ keyword }}</a>
             {% endif %}
           {% endfor %}
         </div>

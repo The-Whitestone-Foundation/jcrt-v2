@@ -1,10 +1,12 @@
-# Versioned pagefind bundle: templates load /pagefind/v/<version>/*, so a
+# scripts/xmit/release.py turns the 301 rules in this file into xmit.toml. It skips the 200 and
+# 410 rules. scripts/xmit/redirects.mjs holds more redirects.
+
+# Versioned pagefind bundle (scripts/xmit/jcrt.mjs makes the copy): templates load /pagefind/v/<version>/*, so a
 # pagefind upgrade changes every asset URL and bypasses stale CDN caches
 # (Cloudflare served a cached 1.4.0 pagefind.js against a 1.5.2 index).
 /pagefind/v/:version/* /pagefind/:splat 200
 
-# Legacy archive article and issue redirects must resolve before the
-# archive directory-index rewrite to avoid redirected 404s.
+# Legacy archive article and issue redirects.
 /authors/kevin-grane /authors/kev-grane/ 301
 /authors/kevin-grane/ /authors/kev-grane/ 301
 /authors/kevin-s-grane /authors/kev-grane/ 301
@@ -129,10 +131,6 @@
 /archives/:issue/index.html /archives/:issue/ 301
 /archives/:issue/index /archives/:issue/ 301
 
-# Explicit directory-index serving for archive articles
-# Netlify's directory index resolution fails for /archives/:issue/:slug/ paths
-/archives/:issue/:slug/ /archives/:issue/:slug/index.html 200
-
 /religious-theory.html /religioustheory/ 301
 /current.html /archives/ 301
 /index.shtml / 301
@@ -154,7 +152,7 @@
 /archives/09.1/Malabou.pdf. /archives/09.1/Malabou.pdf 301
 /archives/18.3/Ruetenik.pdf%C2%A0%C2%B7%20PDF%20file /archives/18.3/Ruetenik.pdf 301
 
-# Archive PDFs live on files.jcrt.org; proxy them so /archives/*.pdf returns the file
+# Archive PDFs live on files.jcrt.org
 /archives/:issue/:file.pdf https://files.jcrt.org/archives/:issue/:file.pdf 301
 
 /authors/carl-raschke%20copy/ /authors/carl-raschke/ 301

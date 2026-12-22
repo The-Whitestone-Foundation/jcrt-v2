@@ -12,6 +12,7 @@ import pluginFilters from "./src/_config/filters.js";
 import { authorSlug, splitAuthors } from "./src/_config/authorSlug.js";
 import { renderInlineMarkdown, stripMarkdown } from "./src/_config/markdownTitle.js";
 import Image from "@11ty/eleventy-img";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -424,11 +425,11 @@ function isPublishedItem(data = {}, runMode = process.env.ELEVENTY_RUN_MODE) {
 // be hidden from it. Do not rename files under _site here: Eleventy is still finishing writes.
 //
 // Its cost is reading and parsing HTML, not indexing (measured: marking pages ignorable saved
-// nothing; leaving them out of the file glob halved the run). The ~4,900 taxonomy *term* pages
+// nothing; leaving them out of the file glob halved the run). The ~1,450 taxonomy *term* pages
 // (one tag / keyword / category each) are lists of articles the index already holds, so they
 // are left out. Letter-index pages (names of one to three characters) and every other section
 // stay in. The glob is built from the output directory, so a new section is indexed by default.
-const TAXONOMY_DIRS = ["archives/keywords", "tags", "religioustheory/tags", "religioustheory/categories"];
+const TAXONOMY_DIRS = ["tags", "religioustheory/categories"];
 function pagefindGlob() {
 	const parts = ["*.html"];
 	const dirsIn = (dir) => fs.readdirSync(`_site/${dir}`, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => (dir === "." ? e.name : `${dir}/${e.name}`));
@@ -448,7 +449,7 @@ function pagefindGlob() {
 	return `{${parts.join(",")}}`;
 }
 
-async function runPagefind() {
+async function runPagefind(onReading) {
 	const { createIndex, close } = await import("pagefind");
 	const check = ({ errors }) => {
 		if (errors.length) throw new Error(`Pagefind: ${errors.join("; ")}`);
@@ -460,7 +461,9 @@ async function runPagefind() {
 			excludeSelectors: [".tag-list", "aside", "[data-pagefind-ignore]", ".keywords", ".categories"],
 		});
 		check(created);
-		check(await created.index.addDirectory({ path: "_site", glob: pagefindGlob() }));
+		const added = created.index.addDirectory({ path: "_site", glob: pagefindGlob() });
+		onReading?.();
+		check(await added);
 		check(await created.index.writeFiles({ outputPath: "_site/pagefind" }));
 	} finally {
 		await close();
@@ -470,9 +473,19 @@ async function runPagefind() {
 export default async function (eleventyConfig) {
 	// Pages without a date take it from Git. The default is when the file was created on disk,
 	// which in a GitHub build is the build time, so every such page changed on every deploy.
+	// One `git log` for all of src: Eleventy's own "git Last Modified" starts Git once per page.
+	const gitDates = new Map();
+	let gitDate;
+	const gitLog = execFileSync("git", ["-c", "core.quotePath=off", "log", "--no-renames", "--format=@%at", "--name-only", "--", "src"], { encoding: "utf8", maxBuffer: 2 ** 28 });
+	for (const line of gitLog.split("\n")) {
+		if (/^@\d+$/.test(line)) gitDate = new Date(Number(line.slice(1)) * 1000).toISOString();
+		else if (line && !gitDates.has(line)) gitDates.set(line, gitDate);
+	}
 	eleventyConfig.addDateParsing(function (date) {
 		const file = this.page.inputPath;
-		if (!date && !/\d{4}-\d{2}-\d{2}/.test(file) && fs.existsSync(file)) return "git Last Modified";
+		if (!date && !/\d{4}-\d{2}-\d{2}/.test(file) && fs.existsSync(file)) {
+			return gitDates.get(path.posix.normalize(file)) ?? "git Last Modified";
+		}
 	});
 	// Performance optimizations
 	eleventyConfig.setQuietMode(!process.env.DEBUG?.includes("Benchmark"));
@@ -532,7 +545,7 @@ export default async function (eleventyConfig) {
 	const siteBaseUrl = getSiteUrlFromMetadata();
 	eleventyConfig.addGlobalData("isLeanBuild", isLeanBuild);
 	// Versioned pagefind bundle path so a pagefind upgrade changes asset URLs
-	// and bypasses stale CDN copies of pagefind.js (see public/_redirects).
+	// and bypasses stale CDN copies of pagefind.js (scripts/xmit/jcrt.mjs makes the copy).
 	// Read directly: the pagefind package's "exports" map hides package.json.
 	eleventyConfig.addGlobalData(
 		"pagefindVersion",
@@ -585,7 +598,7 @@ export default async function (eleventyConfig) {
 				const idx = inputPath.indexOf(marker);
 				const rel = idx >= 0 ? inputPath.slice(idx + marker.length) : "";
 				if (!rel) return;
-				if (rel === "archives/index.njk" || rel.startsWith("archives/keywords/")) return;
+				if (rel === "archives/index.njk") return;
 				if (rel.startsWith("archives/")) {
 					if (rel.startsWith(`archives/${latestIssue}/`)) return;
 					return false;
@@ -593,9 +606,8 @@ export default async function (eleventyConfig) {
 			});
 		}
 	}
-	// HTML minification removed — Netlify's asset optimization and gzip
-	// handle compression; the regex-based transform saved <1s but added
-	// per-page overhead across 2,000+ pages.
+	// HTML minification removed — the regex-based transform added per-page
+	// overhead across 2,000+ pages.
 	// Single HTML pass. Eleventy charges every addTransform a full string copy and
 	// an async boundary per page; at ~7,000 pages that overhead dwarfs the regex
 	// work these two do, so they share one transform. Order is unchanged:
@@ -629,8 +641,6 @@ export default async function (eleventyConfig) {
 			if (rel.startsWith("archives/")) {
 				const keepExact = new Set([
 					"archives/index.njk",
-					"archives/keywords/index.njk",
-					"archives/keywords/tag-pages.njk",
 				]);
 				if (keepExact.has(rel)) return;
 				if (rel.startsWith(`archives/${benchIssue}/`)) return;
@@ -646,9 +656,7 @@ export default async function (eleventyConfig) {
 	}
 	if (isLeanBuild) {
 		const leanSkippedInputs = new Set([
-			"tag-pages.njk",
-			"archives/keywords/tag-pages.njk",
-			"religioustheory/tag-pages.njk",
+			"tags/keyword-pages.njk",
 			"religioustheory/category-pages.njk",
 			"sitemap.xml.njk",
 			"sitemaps/keywords/keywords-sitemap.xml.njk",
@@ -670,6 +678,8 @@ export default async function (eleventyConfig) {
 	
 	// dev mode
 	if (process.env.QUICK_DEV) {
+		const { rememberDependencies } = await import("./src/_config/rememberDependencies.js");
+		rememberDependencies();
 		eleventyConfig.addPreprocessor("collections", "limit-dev", (collections) => {
 			const folders = ["archives", "blog", "religioustheory"];
 			folders.forEach((name) => {
@@ -689,9 +699,17 @@ export default async function (eleventyConfig) {
 	}
 
 	// Pagefind runs once in `npm run build` (after `_site` is built).
-	eleventyConfig.addDataExtension("yaml,yml", (contents) => yaml.load(contents));
+	// standardSiteRecords.yaml is one flat map of ~1,850 paths. As a plain object Eleventy freezes
+	// it and, in --incremental, wraps it in a read-tracking Proxy; every paginated page then pays
+	// an Object.isFrozen walk of all its keys per data read (measured: 1.5 ms each, ~0.9 s per
+	// save, ~3.8 s of the first dev build). A class instance is passed through as is.
+	class PathLookup {}
+	eleventyConfig.addDataExtension("yaml,yml", (contents, filePath) => {
+		const data = yaml.load(contents);
+		return filePath.endsWith("standardSiteRecords.yaml") ? Object.assign(new PathLookup(), data) : data;
+	});
 	// Assets (docs, PDFs, citations) are served via files.jcrt.org
-	// through Netlify 200-proxy rules in public/_redirects.
+	// through the redirects in public/_redirects.
 	// Copy the entire public/ tree (including favicon.ico, .well-known, sitemaps, etc.)
 	// so nothing in public/ is accidentally omitted from _site/.
 	eleventyConfig
@@ -865,7 +883,7 @@ export default async function (eleventyConfig) {
 	eleventyConfig.on("eleventy.before", async ({ runMode, outputMode }) => {
 		bibliographyIndex = null;
 		const production = runMode === "build" && outputMode === "fs";
-		cacheFrontMatterForBuild(production);
+		cacheFrontMatterForBuild(production || "watch");
 		if (!production) return;
 		const [{ ensureNanoids }, { pre }] = await Promise.all([
 			import("./scripts/generate-nanoids.mjs"),
@@ -887,13 +905,21 @@ export default async function (eleventyConfig) {
 			await work();
 			return `${name} ${((Date.now() - t) / 1000).toFixed(1)}s`;
 		};
+		// Pagefind is a separate process, and the checks and the purge below are ~5 s of mostly
+		// synchronous work on this thread: started together, Pagefind waited ~2 s just to be told
+		// which directory to read. Hand it the directory first (measured on a clean _site, where
+		// Pagefind is the longest step: 8.8 s -> 7.4 s for the three).
+		let pagefindReading;
+		const reading = new Promise((resolve) => (pagefindReading = resolve));
+		const pagefind = timed("pagefind", () => runPagefind(pagefindReading));
+		await Promise.race([reading, pagefind]);
 		const [{ purgeFiles, optimizeFiles }, { sitemaps, oai, bibliography }] = await Promise.all([
 			import("./scripts/css.mjs"),
 			import("./scripts/check.mjs"),
 		]);
 		const times = await Promise.all([
 			timed("css", async () => { await purgeFiles(); optimizeFiles(); }),
-			timed("pagefind", runPagefind),
+			pagefind,
 			timed("checks", async () => { await sitemaps(); await oai([]); await bibliography([], getBibliography()); }),
 		]);
 		cacheFrontMatterForBuild(false);
@@ -1096,7 +1122,7 @@ export default async function (eleventyConfig) {
 	});
 
 	// Archive PDFs, images, and binary assets are served from
-	// files.jcrt.org via Netlify 200-proxy rules — no passthrough copy needed.
+	// files.jcrt.org via redirects — no passthrough copy needed.
 	eleventyConfig.addCollection("archives", function (collectionApi) {
 		if (isBenchMode) {
 			return collectionApi

@@ -54,7 +54,7 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_ENV"
 
-      # The self-test used to run inside every Netlify build (1.4 s); it belongs here, right
+      # The self-test used to run inside every site build (1.4 s); it belongs here, right
       # before the only thing it protects.
       - name: Publish next item to Mastodon and Bluesky
         env:

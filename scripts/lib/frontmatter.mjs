@@ -7,18 +7,38 @@ import * as yaml from "js-yaml";
 
 const FRONT_MATTER = /^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/;
 let buildCache;
+let watchCache;
+const derived = new WeakMap();
 
+// true: parses are shared by every caller in this build. "watch": also keep, from one build to
+// the next, the parse of every file whose mtime and size are unchanged (a save re-reads one file,
+// not 2,000). false: off.
 export function cacheFrontMatterForBuild(enabled) {
 	buildCache = enabled ? new Map() : undefined;
+	watchCache = enabled === "watch" ? (watchCache ?? new Map()) : undefined;
 }
 
-// Build callers share parsed files. Standalone commands and watch builds read fresh data.
+// Standalone commands read fresh data on every call.
 export function readFrontMatter(filePath) {
 	const cached = buildCache?.get(filePath);
 	if (cached) return cached;
-	const parsed = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+	const stat = watchCache && fs.statSync(filePath);
+	const kept = watchCache?.get(filePath);
+	let parsed;
+	if (kept && kept.mtimeMs === stat.mtimeMs && kept.size === stat.size) {
+		parsed = kept.parsed;
+	} else {
+		parsed = parseFrontMatter(fs.readFileSync(filePath, "utf8"));
+		watchCache?.set(filePath, { parsed, mtimeMs: stat.mtimeMs, size: stat.size });
+	}
 	buildCache?.set(filePath, parsed);
 	return parsed;
+}
+
+/** Work derived from one parse (the plain text of a body), done once for as long as the parse is kept. */
+export function oncePerParse(parsed, compute) {
+	if (!derived.has(parsed)) derived.set(parsed, compute(parsed));
+	return derived.get(parsed);
 }
 
 /**

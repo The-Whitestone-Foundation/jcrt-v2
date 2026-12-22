@@ -3,7 +3,7 @@
  * and throws CheckFailed on failure, so the CLI exits 1 and the Eleventy after-build hook
  * (eleventy.config.js) fails the build. Never process.exit: the module is imported.
  *
- *   node scripts/check.mjs pre             standard + cms (before Eleventy; npm run build:netlify)
+ *   node scripts/check.mjs pre             standard + cms (before Eleventy; npm run build)
  *   node scripts/check.mjs standard        _data/standardSite.js output + standardSiteRecords.yaml
  *   node scripts/check.mjs cms             every front-matter key is declared in public/admin/config.yml
  *   node scripts/check.mjs sitemaps        every same-host <loc> in the _site sitemap tree exists (case-exact)
@@ -209,7 +209,7 @@ async function pre(index) {
 
 async function sitemaps() {
 	const DEFAULT_SITE_URL = "https://jcrt.org";
-	// Assets no sitemap links to but harvesters and the OAI edge function depend on.
+	// Assets no sitemap links to but harvesters and scripts/xmit/jcrt.mjs depend on.
 	const REQUIRED_LOCAL_PATHS = [
 		"/sitemap.xml",
 		"/sitemaps/sitemap.xml",
@@ -223,7 +223,7 @@ async function sitemaps() {
 		"/sitemaps/jats-sitemap.xml",
 	];
 
-	// macOS (APFS) is case-insensitive; Netlify's Linux builder is not. fs.existsSync is therefore
+	// macOS (APFS) is case-insensitive; the Linux builder is not. fs.existsSync is therefore
 	// true here and false on CI for a mis-cased <loc>, which is exactly how /Copyright/ shipped.
 	// readdirSync reports the TRUE on-disk casing, so resolve against that, never the kernel.
 	const dirEntries = new Map();

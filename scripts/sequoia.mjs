@@ -13,7 +13,7 @@
  * before the closing `---` and stores the hash of THAT text. A staging step that regenerates files
  * without the line therefore mismatches every hash, finds no atUri, and re-creates every document
  * with a fresh record key on every run (1,666 new records per push, the PDS hourly write limit,
- * and a second full Netlify deploy each time). Emitting the line byte-for-byte as the CLI would
+ * and a second full deploy each time). Emitting the line byte-for-byte as the CLI would
  * makes unchanged documents hash-match ("All posts are up to date") and edited ones update in
  * place. scripts/sequoia.test.mjs pins the byte format against a copy of the CLI's inserter.
  *

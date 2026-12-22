@@ -252,7 +252,7 @@ collections:
       - {label: "Use article numbers in issue contents", name: "use_article_number", widget: "boolean", required: false}
       - {label: "Abstract", name: "abstract", widget: "text", required: false}
       - {label: "Bibliographic Abstract (metadata only)", name: "bibliographic_abstract", widget: "text", required: false, hint: "Abstract emitted into the bibliographic metadata but not shown on the page. Use Abstract for the text readers should see."}
-      - {label: "Keywords", name: "keywords", widget: "list", required: false, hint: "Slug form, e.g. political-theology. Drives /archives/keywords/."}
+      - {label: "Keywords", name: "keywords", widget: "list", required: false, hint: "Slug form, e.g. political-theology. Drives /tags/."}
       - {label: "Tags", name: "tags", widget: "list", required: false, hint: "Eleventy collection tags. 'archives' is added automatically."}
       - {label: "PDF File Name", name: "pdf", widget: "string", required: false, hint: "Bare file name only, e.g. crockett.pdf — resolved against files.jcrt.org/archives/<issue>/."}
       - {label: "Canonical is the HTML page", name: "html_canonical", widget: "boolean", required: false, default: false, hint: "Leave off to canonicalise to the PDF."}

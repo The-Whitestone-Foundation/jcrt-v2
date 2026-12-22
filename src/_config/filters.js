@@ -44,18 +44,16 @@ export default function(eleventyConfig) {
     const pageContextLabel = (pageUrl = "", volume = "", issue = "", season = "") => {
         const url = String(pageUrl || "");
         if (url === "/" || url === "") return "Open Access Journal";
-        if (url.startsWith("/archives/keywords/")) return "Archive Keyword";
+        if (url.startsWith("/tags/")) return "JCRT Keyword";
         if (url.startsWith("/archives/")) {
             const label = issueLabel(volume, issue, season);
             return label ? `JCRT Archive ${label}` : "JCRT Archive";
         }
         if (url.startsWith("/authors/")) return "JCRT Contributor Profile";
         if (url.startsWith("/religioustheory/categories/")) return "Religious Theory Category";
-        if (url.startsWith("/religioustheory/tags/")) return "Religious Theory Tag";
         if (url.startsWith("/religioustheory/posts/") || url.startsWith("/religioustheory/live/")) return "Religious Theory Article";
         if (url.startsWith("/religioustheory/")) return "Religious Theory Archive";
         if (url.startsWith("/blog/")) return "JCRT News";
-        if (url.startsWith("/tags/")) return "JCRT Tag";
         return "JCRT";
     };
 
@@ -112,7 +110,7 @@ export default function(eleventyConfig) {
             generated = `Explore ${titleText}, part of Religious Theory at JCRT, with essays, reviews, categories, tags, and archived scholarship on religion, theory, and culture.`;
         } else if (String(pageUrl || "").startsWith("/blog/")) {
             generated = `Read ${titleText} from JCRT news and updates, including calls for papers, publication announcements, and scholarship in religion, culture, and theory.`;
-        } else if (String(pageUrl || "").includes("/tags/") || String(pageUrl || "").includes("/categories/")) {
+        } else if (String(pageUrl || "").startsWith("/tags/") || String(pageUrl || "").includes("/categories/")) {
             generated = `Browse ${titleText} in the ${context}, collecting related JCRT scholarship, archive entries, and Religious Theory posts for readers and researchers.`;
         } else {
             generated = `${titleText} from the Journal for Cultural and Religious Theory, an open-access publication for scholarship in religion, culture, philosophy, critical theory, and public life.`;

@@ -1,0 +1,50 @@
+---js
+{
+  eleventyImport: { collections: ["archives", "theoryPosts", "blog"] },
+  layout: "base.njk",
+  pagination: {
+    data: "tagIndex.keywords.letters",
+    size: 1,
+    alias: "group"
+  },
+  permalink: "/tags/{{ group.letter | lower }}/index.html",
+  eleventyExcludeFromCollections: true,
+  searchIndex: false,
+  eleventyComputed: {
+    title: "Keywords: {{ group.letter }}"
+  }
+}
+---
+<div class="collection-shell collection-shell--archive-keywords">
+  {% include "partials/nav_desktop.njk" %}
+
+  <h1 class="display-5 fw-bold mb-3 border-bottom pb-3">
+    <span class="border-bottom border-4 border-primary pb-2">Keywords &mdash; {{ group.letter }}</span>
+  </h1>
+
+  <p class="mb-5">
+    <a class="text-primary fw-bold text-decoration-none text-uppercase collection-back-link"
+       href="/tags/">&larr; All letters</a>
+  </p>
+
+  <ul class="list-unstyled">
+    {%- for keyword in group.keywords %}
+    <li class="mb-2" id="{{ keyword.slug }}">
+      {%- if keyword.posts.length > 1 and not isLeanBuild %}
+      <a class="fw-bold" href="/tags/{{ keyword.slug }}/">{{ keyword.label }}</a> <span class="text-muted small">({{ keyword.posts.length }})</span>
+      {%- else %}
+      <strong>{{ keyword.label }}</strong>: <a href="{{ keyword.posts[0].url }}">{{ keyword.posts[0].title | mdInline | safe }}</a>
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+
+  <nav class="d-flex justify-content-between border-top pt-3">
+    {%- if pagination.href.previous %}
+    <a class="text-decoration-none" href="{{ pagination.href.previous }}">&larr; {{ tagIndex.keywords.letters[pagination.pageNumber - 1].letter }}</a>
+    {%- else %}<span></span>{% endif -%}
+    {%- if pagination.href.next %}
+    <a class="text-decoration-none" href="{{ pagination.href.next }}">{{ tagIndex.keywords.letters[pagination.pageNumber + 1].letter }} &rarr;</a>
+    {%- else %}<span></span>{% endif -%}
+  </nav>
+</div>

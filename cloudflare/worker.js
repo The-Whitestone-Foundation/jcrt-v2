@@ -1,12 +1,9 @@
 /**
  * Cloudflare Worker — WAF Security Gateway for jcrt.org
  *
- * Sits in front of the Netlify-hosted jcrt.org site.  When Cloudflare DNS is
+ * Sits in front of the xmit-hosted jcrt.org site.  When Cloudflare DNS is
  * orange-clouded for jcrt.org, this Worker intercepts every request before it
- * reaches Netlify, applies WAF checks, then proxies clean traffic through.
- *
- * Netlify Edge Functions (oai-pmh, query-canonical-redirects, etc.) continue
- * to run on the Netlify side after this Worker passes the request through.
+ * reaches xmit, applies WAF checks, then proxies clean traffic through.
  *
  * Deploy:
  *   cd jcrt-v2
@@ -58,7 +55,7 @@ export default {
     const waf = wafInspect(request);
     if (waf.blocked) return blockResponse(waf.status, waf.reason);
 
-    // ── Proxy to Netlify origin ───────────────────────────────────────────────
+    // ── Proxy to xmit origin ──────────────────────────────────────────────────
     const response = await fetch(request);
 
     // Attach CORS headers for trusted cross-origin requests

@@ -16,7 +16,10 @@ print(host,len(ls),sum(f.stat().st_size for f in ls),collections.Counter(f.suffi
 for f in ls:
  assert not any(p.startswith('.') and p!='.well-known' for p in f.relative_to(target).parts),f
  if f.suffix in ['.js','.txt','.html','.json','.xml','.md','.css','.map','.mjs','.yml']:
-  assert not re.search(rb'-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY|(?:XMIT_KEY|WHITESTONE_XMIT_API_KEY)\s*=\s*\S+',f.read_bytes()),f
+  data=f.read_bytes()
+  # The pattern can only match where one of these two words is. Looking for them first takes 0.1 s instead of 5 s.
+  if b'PRIVATE KEY' in data or b'XMIT_' in data:
+   assert not re.search(rb'-----BEGIN (?:OPENSSH |RSA |EC )?PRIVATE KEY|(?:XMIT_KEY|WHITESTONE_XMIT_API_KEY)\s*=\s*\S+',data),f
 q=lambda s: json.dumps(s,ensure_ascii=False)
 lines=['404 = "404.html"'] if (target/'404.html').exists() else []
 def header(path,k,v):

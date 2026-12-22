@@ -1,19 +1,8 @@
-// Markdown twin of every HTML page, served at `<path>index.md`.
+// Markdown twin of every HTML page, written by jcrt.mjs to `<path>index.md`.
 //
-// This used to content-negotiate on the page's own URL: `Accept: text/markdown` on
-// /archives/25.2/ returned Markdown with `Vary: Accept`. Cloudflare only varies its cache
-// key on Accept-Encoding, so the HTML page and its Markdown twin shared one cache key and
-// a single agent request could poison the entry for everyone -- which is exactly what
-// happened to /archives/25.2/, where browsers were served raw Markdown. The origin-side
-// `Cache-Control: private, no-store` backstop did not help: rule 4 of the Cloudflare Cache
-// Rules ("Ignore cache-control header and use this TTL") overrides it.
-//
-// Giving Markdown its own URL is the fix jcrt-meta/docs/cloudflare-cache.md prescribes for
-// this case. Two URLs cannot share a cache key, so no Cache Rule has to be load-bearing.
-// Discovery moves to the static `<link rel="alternate" type="text/markdown">` emitted by
-// _includes/partials/seo.njk.
-
-const MARKDOWN_SUFFIX = "index.md";
+// It has its own URL on purpose. Content-negotiating on the page's URL gave the HTML and the
+// Markdown one Cloudflare cache key, and browsers were served raw Markdown on /archives/25.2/.
+// Discovery is the `<link rel="alternate" type="text/markdown">` in _includes/partials/seo.njk.
 
 function decodeEntities(value) {
 	return String(value || "")
@@ -85,44 +74,7 @@ function markdownizeBlocks(html) {
 	return output.trim();
 }
 
-function estimateTokens(markdown) {
-	return Math.max(1, Math.ceil(String(markdown || "").length / 4));
-}
-
-function markdownResponseFrom(htmlResponse, markdown) {
-	const headers = new Headers(htmlResponse.headers);
-	headers.set("content-type", "text/markdown; charset=utf-8");
-	headers.delete("content-length");
-	headers.delete("content-encoding");
-	headers.delete("etag");
-	headers.delete("content-md5");
-	headers.delete("content-range");
-	headers.delete("accept-ranges");
-	headers.delete("vary");
-	headers.set("x-markdown-tokens", String(estimateTokens(markdown)));
-	// Safe to cache now that this body has a URL of its own. Freshness comes from the
-	// deploy purge (the Netlify UI Cloudflare-purge plugin), the same as for the HTML page.
-	return new Response(markdown, { status: htmlResponse.status, headers });
-}
-
-export default async (request, context) => {
-	const url = new URL(request.url);
-	if (!url.pathname.endsWith(`/${MARKDOWN_SUFFIX}`)) {
-		return context.next();
-	}
-
-	const htmlUrl = new URL(url);
-	htmlUrl.pathname = url.pathname.slice(0, -MARKDOWN_SUFFIX.length);
-
-	const response = await context.rewrite(htmlUrl);
-	const contentType = response.headers.get("content-type") || "";
-	if (!response.ok || !/text\/html/i.test(contentType)) {
-		return response;
-	}
-
-	const html = await response.text();
+export default function toMarkdown(html) {
 	const bodyMatch = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
-	const bodyHtml = bodyMatch ? bodyMatch[1] : html;
-	const markdown = `${markdownizeBlocks(bodyHtml)}\n`;
-	return markdownResponseFrom(response, markdown);
-};
+	return `${markdownizeBlocks(bodyMatch ? bodyMatch[1] : html)}\n`;
+}

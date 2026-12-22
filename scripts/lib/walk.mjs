@@ -1,6 +1,6 @@
 // Recursive file listing shared by scripts/ and _data/. Iterative, tolerant of a missing
 // directory (returns []), sorted by default so output never depends on readdir order
-// (APFS and Netlify's ext4 disagree).
+// (APFS and the Linux builder's ext4 disagree).
 import fs from "node:fs";
 import path from "node:path";
 

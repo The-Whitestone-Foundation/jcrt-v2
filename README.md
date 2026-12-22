@@ -1,5 +1,4 @@
 # [JCRT](https://jcrt.org)
-[![Netlify Status](https://api.netlify.com/api/v1/badges/738f8dd4-3a98-4ce6-9857-537c268780a8/deploy-status)](https://app.netlify.com/projects/jcrt/deploys)
 
 Developed by Adam DJ Brett
 
@@ -9,10 +8,12 @@ Developed by Adam DJ Brett
 - `npm run dev` serves a quick build (5 items per collection) on http://localhost:8080; `npm run dev:full` serves everything.
 - `npm run build` runs the tests and starts Eleventy. Its production build hooks validate nanoids, Standard.site, and CMS config before rendering, then optimize CSS, index Pagefind, and verify the generated site. A failing check fails the build.
 - `npm test` runs the script tests; the build runs them too.
+- Every push to `main` deploys: `.github/workflows/xmit-deploy.yml` runs `npm run build`, then `scripts/xmit/package.sh` turns `_site/` into `_xmit/jcrt.org/`, which is uploaded to xmit. Response headers and redirects come from `src/public/_headers`, `src/public/_redirects` and `scripts/xmit/redirects.mjs`.
 
 ## Sitemap + IndexNow
 - `src/_data/oaiFeeds.js` computes the OAI-PMH feed, records index, DOAJ feed, and citation sitemaps. `src/content/sitemaps/oai-feeds.11ty.js` writes them under `_site/sitemaps/`.
 - Build-time sitemap integrity check: `npm run sitemaps:check`; OAI-PMH protocol checks over the built feed: `npm run oai:validate` (both also run inside the build).
+- The deploy workflow announces added, edited and removed pages to IndexNow once the new build is live (`scripts/indexnow.mjs`; no secret needed). After a build, `npm run indexnow:submit -- --dry-run` shows what would be sent.
 
 ## Standard.site / AT Protocol
 - `npm run sequoia:publish` is what the workflow runs; only new or edited documents are written (staged files carry their existing AT-URI, so the CLI skips the rest). `npm run sequoia:publish:dry` shows the plan without touching the PDS. `npm run sequoia:sync` is the repair path: it pulls AT-URIs back from the PDS into `src/_data/standardSiteRecords.yaml` when the workflow's commit step failed — do not run it until the orphaned records are pruned (`npm run sequoia:prune` lists them; `node scripts/sequoia.mjs prune --max 4000` deletes, by hand, within the PDS rate budget).
@@ -84,7 +85,7 @@ added, affiliation typos fixed (`Lindenwood Uniiversity`, a stray leading `:`,
 > link to a page that no longer builds.
 
 > **Deleting any content file:** remove its key from `_data/standardSiteRecords.yaml` too,
-> or `npm run standard:check` fails and `build:netlify` aborts.
+> or `npm run standard:check` fails and `npm run build` aborts.
 
 ### 2026-08-30 (later) — author page/byline reconciliation
 Applied **28 ORCID iDs** — every one corroborated by a JCRT publication already on that
@@ -112,13 +113,12 @@ article-less page, so those were invisible too).
 
 > **`_data/tagIndex.js` caches each file's computed author slugs, and `CACHE_VERSION` must
 > be bumped whenever `authorSlug()` changes.** Otherwise files whose *content* did not change
-> keep serving their old slugs — and because `netlify-plugin-cache` persists `.cache` across
-> deploys, a stale cache survives into production. This silently swallowed the Raschke merge
+> keep serving their old slugs — and because `.cache` persists on your
+> machine, a stale cache survives local builds. This silently swallowed the Raschke merge
 > (his page built with 2 articles instead of 49) until the version was bumped to 6.
 
 
 ## Needs
-~~1. netlify integration~~
 - after the domain name is activated impliement a DAM for pdfs and citations
 - Find ways to decrease production build times
 - add git-lfs

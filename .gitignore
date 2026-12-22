@@ -39,5 +39,5 @@ src/content/archives/**/*.gif
 src/public/images/**/*.pdf
 /.tmp-buildawesome-alpha
 /.tmp-buildawesome
-# IndexNow watermark (plugins/indexnow); carried between Netlify builds by utils.cache
+# IndexNow watermark (scripts/indexnow.mjs)
 .indexnow-urls.json

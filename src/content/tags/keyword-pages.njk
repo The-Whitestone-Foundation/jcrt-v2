@@ -1,12 +1,14 @@
 ---
+eleventyImport:
+  collections: [archives, theoryPosts, blog]
 layout: base.njk
 pagination:
-  data: tagIndex.archiveKeywords.paginationList
+  data: tagIndex.keywords.pages
   size: 1
   alias: keyword
-permalink: /archives/keywords/{{ keyword | slugify }}/index.html
+permalink: /tags/{{ keyword.slug }}/index.html
 eleventyComputed:
-  title: "Archive Keyword: {{ keyword }}"
+  title: "Keyword: {{ keyword.label }}"
 eleventyExcludeFromCollections: true
 subjects:
   - label: 'Religion'
@@ -18,19 +20,16 @@ subjects:
 <div class="collection-shell collection-shell--archive-keyword">
   {% include "partials/nav_desktop.njk" %}
   <h1 class="display-5 fw-bold mb-5 border-bottom pb-3">
-    <span class="border-bottom border-4 border-primary pb-2">Archive Keyword: {{ keyword }}</span>
+    <span class="border-bottom border-4 border-primary pb-2">Keyword: {{ keyword.label }}</span>
   </h1>
 
   <div class="row mt-3 mb-3">
-    {% set keywordPosts = tagIndex.archiveKeywords.map[keyword] %}
-    {% for post in keywordPosts %}
+    {% for post in keyword.posts %}
       <div class="col-md-6 col-lg-4 p-3 small p-md-5">
         <h3 class="h5">
           <a class="text-decoration-none" href="{{ post.url }}">{{ post.title | mdInline | safe }}</a>
         </h3>
-        {% if post.author %}
-          <p class="small text-muted mb-1">{{ post.author }}</p>
-        {% endif %}
+        <p class="small text-muted mb-1">{% if post.author %}{{ post.author }} &middot; {% endif %}{{ "Journal archive" if post.section == "archives" else ("Religious Theory" if post.section == "theory" else "News") }}</p>
         {% if post.description %}
           <p class="small">{{ post.description | truncate(140) }}</p>
         {% endif %}
@@ -40,5 +39,5 @@ subjects:
   </div>
 
   <hr class="mt-4">
-  <p><a href="/archives/keywords/" class="fw-bold text-primary text-decoration-none">View all archive keywords</a></p>
+  <p><a href="/tags/" class="fw-bold text-primary text-decoration-none">View all tags and keywords</a></p>
 </div>

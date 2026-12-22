@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { stripMarkdown } from "../_config/markdownTitle.js";
 import { explicitArchivePublicationDate } from "../_config/bibliography.js";
-import { readFrontMatter, readYaml as readYamlFile } from "../../scripts/lib/frontmatter.mjs";
+import { oncePerParse, readFrontMatter, readYaml as readYamlFile } from "../../scripts/lib/frontmatter.mjs";
 import { walkFiles, isMarkdown } from "../../scripts/lib/walk.mjs";
 import { NON_ARTICLE_SLUGS, archiveIssueIndexPath, normalizePath, normalizeUrl } from "../../scripts/lib/paths.mjs";
 const ROOT = process.cwd();
@@ -37,6 +37,9 @@ function markdownToPlainText(value) {
 		.replace(/\s+/g, " ")
 		.trim();
 }
+
+// The slowest part of this file (~0.5 s for all bodies); see oncePerParse.
+const bodyText = ({ body }) => markdownToPlainText(body);
 
 function contentPath(prefix, slug, data) {
 	if (typeof data.permalink === "string" && data.permalink.startsWith("/")) {
@@ -133,7 +136,8 @@ function archiveDocuments(publicationSite, filesUrl) {
 			const slug = path.basename(filePath, ".md");
 			if (!issueSlug.includes(".") || NON_ARTICLE_SLUGS.has(slug.toLowerCase())) return null;
 
-			const { data, body } = readFrontMatter(filePath);
+			const parsed = readFrontMatter(filePath);
+			const { data } = parsed;
 			if (!isPublished(data)) return null;
 
 			const issueData = readIssueMetadata(issueSlug, issueCache);
@@ -152,7 +156,7 @@ function archiveDocuments(publicationSite, filesUrl) {
 				publishedAt,
 				updatedAt: normalizeDate(data.updated || data.modified || data.lastmod),
 				tags: normalizeTags(data.keywords),
-				textContent: markdownToPlainText(body),
+				textContent: oncePerParse(parsed, bodyText),
 				pdfUrl: archivePdfUrl(filesUrl, issueSlug, data.pdf),
 			});
 		})
@@ -163,7 +167,8 @@ function blogDocuments(publicationSite) {
 	return walkMarkdown(path.join(CONTENT_DIR, "blog"))
 		.map((filePath) => {
 			const slug = path.basename(filePath, ".md");
-			const { data, body } = readFrontMatter(filePath);
+			const parsed = readFrontMatter(filePath);
+			const { data } = parsed;
 			if (!isPublished(data)) return null;
 			const publishedAt = normalizeDate(data.date);
 			return documentRecord({
@@ -174,7 +179,7 @@ function blogDocuments(publicationSite) {
 				publishedAt,
 				updatedAt: normalizeDate(data.updated || data.modified || data.lastmod),
 				tags: normalizeTags(data.tags),
-				textContent: markdownToPlainText(body),
+				textContent: oncePerParse(parsed, bodyText),
 			});
 		})
 		.filter(Boolean);
@@ -184,7 +189,8 @@ function theoryDocuments(publicationSite, filesUrl) {
 	return ["posts", "live"].flatMap((directory) =>
 		walkMarkdown(path.join(CONTENT_DIR, "religioustheory", directory)).map((filePath) => {
 			const slug = path.basename(filePath, ".md");
-			const { data, body } = readFrontMatter(filePath);
+			const parsed = readFrontMatter(filePath);
+			const { data } = parsed;
 			if (!isPublished(data)) return null;
 			const publishedAt = normalizeDate(data.date);
 			return documentRecord({
@@ -195,7 +201,7 @@ function theoryDocuments(publicationSite, filesUrl) {
 				publishedAt,
 				updatedAt: normalizeDate(data.updated || data.modified || data.lastmod),
 				tags: normalizeTags([...(normalizeTags(data.categories)), ...(normalizeTags(data.tags))]),
-				textContent: markdownToPlainText(body),
+				textContent: oncePerParse(parsed, bodyText),
 				pdfUrl: String(data.pdf || "").trim() ? `${filesUrl}/religioustheory/${String(data.pdf).trim()}` : "",
 			});
 		}),
@@ -206,7 +212,8 @@ function authorDocuments(publicationSite) {
 	return walkMarkdown(path.join(CONTENT_DIR, "authors"))
 		.map((filePath) => {
 			const slug = path.basename(filePath, ".md");
-			const { data, body } = readFrontMatter(filePath);
+			const parsed = readFrontMatter(filePath);
+			const { data } = parsed;
 			if (!isPublished(data)) return null;
 			const publishedAt = normalizeDate(data.date) || normalizeDate("1999-01-01");
 			const title = stripMarkdown(String(data.title || data.name || slug).trim());
@@ -219,7 +226,7 @@ function authorDocuments(publicationSite) {
 				publishedAt,
 				updatedAt: normalizeDate(data.updated || data.modified || data.lastmod),
 				tags: normalizeTags(["author", ...(normalizeTags(data.tags))]),
-				textContent: markdownToPlainText(body || data.bio || description),
+				textContent: oncePerParse(parsed, ({ body }) => markdownToPlainText(body || data.bio || description)),
 			});
 		})
 		.filter(Boolean);

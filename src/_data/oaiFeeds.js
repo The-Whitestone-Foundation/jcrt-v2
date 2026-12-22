@@ -3,8 +3,8 @@
 // This replaced scripts/generate-local-sitemaps.mjs and the five generated files it kept in
 // public/sitemaps/: the outputs are now built, not committed, so they cannot go stale.
 //
-// The OAI edge function (netlify/edge-functions/oai-pmh.js) fetches /sitemaps/oai-records.json
-// from the live site at request time; the path is unchanged.
+// scripts/xmit/ packages these: jcrt.mjs reads sitemaps/oai-records.json for the Primo feed and
+// prepare.py reads sitemaps/oai_dc.xml for the index behind /oai.
 //
 // Env: OAI_REPOSITORY_NAME, OAI_ADMIN_EMAIL.
 import path from "node:path";
@@ -281,8 +281,7 @@ function oaiFeed(entries) {
 		compressions: ["gzip"],
 		records,
 	};
-	// The static file is a build artefact, not a live response: the edge function re-renders
-	// responseDate per request. Stamp it with the newest record datestamp so the bytes only
+	// The static file is a build artefact, not a live response. Stamp it with the newest record datestamp so the bytes only
 	// change when a record does.
 	const xml = renderStaticListRecordsResponse({ baseURL, records, responseDate: `${datestamps.at(-1) || today}T00:00:00Z` });
 	return { xml, json: `${JSON.stringify(index, null, 2)}\n` };

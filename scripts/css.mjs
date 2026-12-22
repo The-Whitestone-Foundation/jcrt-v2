@@ -5,10 +5,10 @@
  *   node scripts/css.mjs purge      PurgeCSS over _site/css/bs.css against the built HTML
  *   node scripts/css.mjs optimize   css-dedup (safe mode) + lightningcss minify over _site/css/*.css
  *
- * Purge scans every HTML file except the ~4,900 template-generated taxonomy pages (one tag, one
+ * Purge scans every HTML file except the ~1,450 template-generated taxonomy pages (one tag, one
  * keyword, one category per template), which are all rendered from the same layout as their
  * siblings. One sample from each skipped directory is still scanned so a class used only on that
- * layout survives. Measured: byte-identical output, ~4,900 fewer files read.
+ * layout survives. Measured: byte-identical output, that many fewer files read.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -21,7 +21,7 @@ const SITE_DIR = "_site";
 const PURGE_TARGET = `${SITE_DIR}/css/bs.css`;
 const SAFELIST = ["show", "showing", "collapsing", "collapse", "modal-backdrop", "fade", "offcanvas-backdrop"];
 // Directories whose per-term pages are all instances of one paginated template.
-const TAXONOMY_DIRS = ["archives/keywords", "tags", "religioustheory/tags", "religioustheory/categories"];
+const TAXONOMY_DIRS = ["tags", "religioustheory/categories"];
 const CSS_FILES = ["_site/css/bs.css", "_site/css/index.css", "_site/css/font.css", "_site/css/speedup.css"];
 
 export function optimizeCss(css, filename = "style.css") {
@@ -51,7 +51,7 @@ export function purgeContent(siteDir = SITE_DIR) {
 		const full = path.join(siteDir, dir);
 		if (!fs.existsSync(full)) continue;
 		// Only names of four or more characters are term pages; the A–Z / 0-9 letter index pages
-		// under archives/keywords use a different template and must keep being scanned.
+		// under tags use a different template and must keep being scanned.
 		const sample = fs.readdirSync(full, { withFileTypes: true })
 			.filter((entry) => entry.isDirectory() && entry.name.length >= 4)
 			.map((entry) => entry.name)

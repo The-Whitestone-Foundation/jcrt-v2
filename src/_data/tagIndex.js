@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { unifiedKeywords } from "../_config/keywords.js";
 import { authorSlug, splitAuthors } from "../_config/authorSlug.js";
 import { readFrontMatter } from "../../scripts/lib/frontmatter.mjs";
 import { walkFiles, isMarkdown } from "../../scripts/lib/walk.mjs";
@@ -9,8 +10,8 @@ const CONTENT_ROOT = path.join(process.cwd(), "src", "content");
 const LEAN_BUILD = Boolean(process.env.LEAN_BUILD);
 // Bump when anything that changes a CACHED value changes -- notably authorSlug():
 // the cache stores each file's computed author slugs, so editing the slug function
-// alone leaves untouched files serving their old slugs. Netlify persists .cache
-// between builds (netlify-plugin-cache), so a stale cache survives deploys too.
+// alone leaves untouched files serving their old slugs. Only a local .cache
+// persists; the deploy workflow starts without one.
 const CACHE_VERSION = 6;
 
 const GLOBAL_TAG_EXCLUDED = new Set(["all", "posts", "authors", "nav", "theoryposts", "archives"]);
@@ -277,6 +278,8 @@ function stripDerived(domain) {
 	return rest;
 }
 
+let lastIndex = null;
+
 let inProcessMemo = {
 	key: "",
 	value: null,
@@ -288,9 +291,20 @@ let inProcessMemo = {
 // shortcut only fires while nothing else defines a `tagIndex` key; if a
 // template's front matter ever does, Merge will throw on the frozen target.
 export default async function tagIndexData() {
-	const result = await buildTagIndex();
-	// One line in the Netlify deploy log answers whether the size+mtime cache key survives
-	// Netlify's checkout (it is only useful if `cacheHit` is ever true there).
+	const index = await buildTagIndex();
+	const keywords = unifiedKeywords(index.archiveKeywords, index.globalTags);
+	// Local server: once every page exists, an edited article rebuilds only the keyword pages it
+	// is listed on. The first build and a template edit (same index as before) make all of them.
+	const edited = lastIndex && index !== lastIndex;
+	lastIndex = index;
+	if (edited) {
+		const affected = new Set([...index.archiveKeywords.affected, ...index.globalTags.affected].map((term) => keywords.urls[term]));
+		keywords.pages = keywords.shared.filter((keyword) => affected.has(`/tags/${keyword.slug}/`));
+	} else {
+		keywords.pages = keywords.shared;
+	}
+	const result = { ...index, keywords };
+	// One line in the build log shows whether the cache was used (`cacheHit`).
 	if (process.env.ELEVENTY_RUN_MODE === "build") console.log(`[tagIndex] ${JSON.stringify(result.summary)}`);
 	return Object.freeze(result);
 }

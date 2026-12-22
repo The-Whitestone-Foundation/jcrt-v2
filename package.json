@@ -11,8 +11,7 @@
     "clear": "rm -rf _site .cache",
     "test": "node --test 'scripts/**/*.test.mjs'",
     "bibliography:check": "node scripts/check.mjs bibliography",
-    "build": "npm run build:netlify",
-    "build:netlify": "node --test 'scripts/**/*.test.mjs' && cross-env SKIP_IMAGE_PROCESSING=1 NODE_OPTIONS=--max-old-space-size=4096 eleventy --quiet",
+    "build": "node --test 'scripts/**/*.test.mjs' && cross-env SKIP_IMAGE_PROCESSING=1 NODE_OPTIONS=--max-old-space-size=4096 eleventy --quiet",
     "changelog": "node scripts/update-changelog.mjs",
     "nanoids:generate": "node scripts/generate-nanoids.mjs",
     "nanoids:check": "node scripts/generate-nanoids.mjs --check",
@@ -29,7 +28,7 @@
     "sequoia:publish:dry": "npm run sequoia:stage && npx -y sequoia-cli@0.5.7 publish --dry-run",
     "sequoia:sync": "npm run sequoia:stage && npx -y sequoia-cli@0.5.7 sync --update-frontmatter && node scripts/sequoia.mjs records",
     "sequoia:prune": "node scripts/sequoia.mjs prune --dry-run",
-    "indexnow:submit": "node plugins/indexnow/index.js",
+    "indexnow:submit": "node scripts/indexnow.mjs",
     "perf:benchmark": "cross-env SKIP_IMAGE_PROCESSING=1 DEBUG=Eleventy:*Benchmark* ELEVENTY_RUN_MODE=build eleventy"
   },
   "repository": {
@@ -53,10 +52,11 @@
     "sharp": "^0.35.5",
     "cheerio": {
       "css-what": "^8.1.0"
-    }
+    },
+    "parse5": "^8.1.1"
   },
   "devDependencies": {
-    "@11ty/eleventy": "4.0.0-alpha.13",
+    "@11ty/eleventy": "4.0.0-alpha.12",
     "@11ty/eleventy-img": "7.0.0",
     "@11ty/eleventy-plugin-rss": "3.0.0",
     "@11ty/eleventy-plugin-syntaxhighlight": "5.0.2",

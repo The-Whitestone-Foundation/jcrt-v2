@@ -1,5 +1,7 @@
 # Build and deploy performance
 
+The site moved from Netlify to xmit in December 2026; the Netlify measurements below are history.
+
 Last verified: 2026-09-23 13:15 (Netlify production deploy log: "Netlify Build completed in
 42.3s", 54.1 s end to end, one billed minute)
 

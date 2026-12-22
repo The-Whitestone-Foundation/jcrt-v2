@@ -46,7 +46,7 @@ test("staged atUri line is byte-identical to what sequoia-cli would insert", () 
 // The CLI always CREATES when state.posts has no entry for a staged file, even if the file
 // carries an atUri. So a truncated or rebuilt .sequoia-state.json would re-mint every mapped
 // document. Guard: every staged file whose path is in the records map has a state entry.
-// Skipped when .sequoia/content is absent (it is gitignored; Netlify never stages).
+// Skipped when .sequoia/content is absent (it is gitignored; the site build never stages).
 test("every staged document with a mapped URI has a .sequoia-state.json entry", (t) => {
 	const root = path.resolve(import.meta.dirname, "..");
 	const stageDir = path.join(root, ".sequoia", "content");

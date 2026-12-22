@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Turn a finished build in _site into the folder xmit serves, _xmit/jcrt.org.
-# xmit ignores Netlify's _headers, _redirects and edge functions. Uploading _site by itself
+# xmit reads xmit.toml, not _headers and _redirects. Uploading _site by itself
 # would drop the redirects, the versioned search files and the /oai endpoint.
 set -euo pipefail
 cd "$(dirname "$0")/../.."

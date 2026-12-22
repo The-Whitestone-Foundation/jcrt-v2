@@ -15,14 +15,4 @@ permalink: "/religioustheory/categories-tags-sitemap.xml"
     {% set _ = seen.push(url) %}
   {% endif %}
 {% endfor %}
-{% set tags = tagIndex.theory.tags.list or [] %}
-{% for tag in tags %}
-  {% set url = baseUrl ~ "/religioustheory/tags/" ~ (tag | slugify) ~ "/" %}
-  {% if url not in seen %}
-    <url>
-      <loc>{{ url | xmlEscape | safe }}</loc>
-    </url>
-    {% set _ = seen.push(url) %}
-  {% endif %}
-{% endfor %}
 </urlset>

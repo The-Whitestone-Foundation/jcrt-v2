@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { cacheFrontMatterForBuild, parseFrontMatter, readFrontMatter, readYaml } from "./frontmatter.mjs";
+import { cacheFrontMatterForBuild, oncePerParse, parseFrontMatter, readFrontMatter, readYaml } from "./frontmatter.mjs";
 
 test("no front matter: body is the whole source, data is empty", () => {
 	const result = parseFrontMatter("# Just markdown\n");
@@ -59,4 +59,27 @@ test("readFrontMatter shares reads within one build and refreshes for the next",
 	assert.equal(readFrontMatter(file), first);
 	cacheFrontMatterForBuild(true);
 	assert.equal(readFrontMatter(file).data.title, "Changed");
+});
+
+test("watch mode keeps an unchanged file's parse across builds and re-reads a changed one", (t) => {
+	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fm-watch-"));
+	t.after(() => {
+		cacheFrontMatterForBuild(false);
+		fs.rmSync(dir, { recursive: true });
+	});
+	const file = path.join(dir, "entry.md");
+	fs.writeFileSync(file, "---\ntitle: First\n---\nbody");
+	cacheFrontMatterForBuild("watch");
+	const first = readFrontMatter(file);
+	let computed = 0;
+	const text = (parsed) => oncePerParse(parsed, ({ body }) => (computed += 1, body.toUpperCase()));
+	assert.equal(text(first), "BODY");
+	cacheFrontMatterForBuild("watch");
+	assert.equal(readFrontMatter(file), first);
+	assert.equal(text(readFrontMatter(file)), "BODY");
+	assert.equal(computed, 1);
+	fs.writeFileSync(file, "---\ntitle: Changed\n---\nlonger body");
+	cacheFrontMatterForBuild("watch");
+	assert.equal(readFrontMatter(file).data.title, "Changed");
+	assert.equal(text(readFrontMatter(file)), "LONGER BODY");
 });

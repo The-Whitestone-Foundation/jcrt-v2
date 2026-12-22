@@ -77,8 +77,8 @@ mfEntry: true
       <footer class="jcrt-article-footer jcrt-tag-footer">
         <span class="jcrt-footer-label">Tags:</span>
         {%- for tag in filteredTags %}
-          {%- set tagUrl %}/tags/{{ tag | slugify }}/{% endset %}
-          {% if isLeanBuild %}
+          {%- set tagUrl = tagIndex.keywords.urls[tag] %}
+          {% if isLeanBuild or not tagUrl %}
           <span class="badge bg-light text-dark border fw-normal">{{ tag }}</span>
           {% else %}
           <a href="{{ tagUrl }}" class="badge bg-light text-dark border fw-normal text-decoration-none">{{ tag }}</a>

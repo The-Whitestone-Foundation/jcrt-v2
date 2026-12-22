@@ -14,6 +14,8 @@
  *      REPLY_TO            optional: where author replies go (editor@, so they land in Jelly)
  * 2. Run selfTest(), then setup() and authorise. setup() runs intake() every 10 minutes and digest()
  *    daily at 7; running it again replaces those triggers. onEdit needs no setup.
+ *    digest() checks daily but emails only when something is new since its last check, or on Friday.
+ *    It keeps what it has seen in the DIGEST_SEEN script property; delete that to treat everything as new.
  * Tabs are read by header name: Manuscripts, Reviews, Issues (Issues "Drive folder" holds the folder URL).
  * "Revisions log" is created and hidden on first run. Never edit the raw Formspree sheets.
  */
@@ -45,6 +47,7 @@ function issueFolder(type, issue, links) {
   if (!issue || /general/i.test(issue)) return { name: 'General submissions' };
   return folderId(links[issue]) ? { id: folderId(links[issue]) } : { name: issue };
 }
+function digestDue(keys, seen, friday) { return friday || keys.some(k => !seen.includes(k)); }
 function safe(v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; } // no formulas from form input
 
 // Sheets, Drive and Gmail.
@@ -162,6 +165,10 @@ function digest() {
   section('Agreed reviews past due:', R.filter(r => /^y/i.test(g(r, 'Response')) && !g(r, 'Returned') && age(g(r, 'Due')) > 1)
     .map(r => `  [${g(r, 'MS ID')}] ${g(r, 'Reviewer')}, due ${fmt(g(r, 'Due'))}`));
   const ms = tab('Manuscripts'), M = ms.data.slice(1), m = (r, n) => r[ms.c(n)], stuck = {};
+  section('New submissions in the last 7 days:', M.filter(r => age(m(r, 'Received')) <= 7)
+    .map(r => `  [${m(r, 'ID')}] ${m(r, 'Author')}, "${m(r, 'Title')}", received ${fmt(m(r, 'Received'))}`));
+  section('Revisions received in the last 7 days:', M.filter(r => m(r, 'Stage') === 'Revision received' && age(m(r, 'Stage since')) <= 7)
+    .map(r => `  [${m(r, 'ID')}] ${m(r, 'Author')}, "${m(r, 'Title')}", round ${m(r, 'Round')}, received ${fmt(m(r, 'Stage since'))}`));
   M.filter(r => m(r, 'Stage') && !/^(Live|Closed)$/.test(m(r, 'Stage')) && age(m(r, 'Stage since') || m(r, 'Received')) > 30).forEach(r => {
     const ed = m(r, 'Handling editor') || '(unassigned)';
     (stuck[ed] = stuck[ed] || []).push(`    [${m(r, 'ID')}] ${m(r, 'Title')}: ${m(r, 'Stage')} since ${fmt(m(r, 'Stage since') || m(r, 'Received'))}`);
@@ -173,7 +180,14 @@ function digest() {
     raw(p.REVISIONS_RAW_ID).filter(v => v.article_id && !done.has(revKey(v))).map(v => `  ${v.name} <${v.email}>: "${v.revised_title}"\n    key: ${revKey(v)}`));
   section('For social: Kev', M.filter(r => m(r, 'Stage') === 'Live' && age(m(r, 'Stage since')) <= 1)
     .map(r => `  [${m(r, 'ID')}] ${m(r, 'Author')}, "${m(r, 'Title')}" ${m(r, 'Published URL/DOI')}`));
-  if (out.length) mail(p.NOTIFY_EMAIL, `JCRT tracker digest ${fmt(now)}`, out.join('\n\n'));
+  // Short hashes, because a script property holds 9 KB: room for about 900 lines.
+  const keys = out.join('\n').split('\n').filter(Boolean)
+    .map(l => Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, l, Utilities.Charset.UTF_8)).slice(0, 8));
+  const friday = Utilities.formatDate(now, Session.getScriptTimeZone(), 'u') === '5';
+  if (digestDue(keys, (p.DIGEST_SEEN || '').split(' '), friday)) {
+    mail(p.NOTIFY_EMAIL, `JCRT tracker digest ${fmt(now)}`, out.join('\n\n') || 'Nothing new and nothing overdue this week.');
+  }
+  PropertiesService.getScriptProperties().setProperty('DIGEST_SEEN', keys.join(' ')); // after the email, so a failed send retries
 }
 
 function setup() {
@@ -201,5 +215,7 @@ function selfTest() {
   ok(issueFolder('Article', 'General Submission', links).name === 'General submissions', 'general');
   ok(issueFolder('Book review', '26.1', links).name === 'Book reviews', 'book review');
   ok(surname(' Ada  Lovelace ') === 'Lovelace' && typeOf('Essay or blog post') === 'Essay/blog' && safe('=HYPERLINK()') === "'=HYPERLINK()", 'helpers');
+  ok(digestDue(['a', 'b'], ['a'], false) && !digestDue(['a'], ['a', 'b'], false) && !digestDue([], [''], false), 'digest only when something is new');
+  ok(digestDue(['a'], ['a'], true) && digestDue([], [''], true), 'digest every Friday');
   Logger.log('selfTest passed');
 }

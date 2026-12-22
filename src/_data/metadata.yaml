@@ -6,7 +6,6 @@ locale: en_US
 timezone: America/New_York
 favicon: "/images/logos/favicon.svg"
 #url: http://localhost:8080 #localhost
-#url: https://jcrt.netlify.app #development
 url: https://jcrt.org #live
 files_url: https://files.jcrt.org
 # Formspree form ids — one dedicated form per purpose, so submissions, general contact,

@@ -6,7 +6,6 @@ name: Publish Standard.site Records
 #
 # Staged files carry their existing atUri (scripts/sequoia.mjs stage), so an unchanged document
 # is a no-op for the CLI and a push that only edits prose produces no bot commit at all.
-# A state-only change is committed with [skip netlify]: nothing rendered reads the state file.
 
 on:
   push:
@@ -72,11 +71,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- $paths
-          msg="chore: sync Standard.site ATProto records"
-          if git diff --cached --quiet -- src/_data/standardSiteRecords.yaml; then
-            msg="$msg [skip netlify]"
-          fi
-          git commit -m "$msg"
+          git commit -m "chore: sync Standard.site ATProto records"
           for attempt in 1 2 3; do
             git pull --rebase origin main && git push && exit 0
             sleep 5

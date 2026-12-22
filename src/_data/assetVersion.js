@@ -43,9 +43,9 @@ function getLatestAssetMtime() {
 }
 
 export default function () {
-	// Derive `?v=` from stylesheet CONTENT, not from COMMIT_REF. Keying on the commit
+	// Derive `?v=` from stylesheet CONTENT, not from the commit. Keying on the commit
 	// changed the token on every deploy, so all ~7,000 pages differed byte-for-byte and
-	// Netlify re-uploaded and re-post-processed the entire site for a one-article change.
+	// the whole site was uploaded again for a one-article change.
 	//
 	// Note this hashes the *source* stylesheets. `_site/css/bs.css` is later purged
 	// against the built HTML, so its bytes can shift without a source change. That is why
