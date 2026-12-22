@@ -468,6 +468,12 @@ async function runPagefind() {
 }
 
 export default async function (eleventyConfig) {
+	// Pages without a date take it from Git. The default is when the file was created on disk,
+	// which in a GitHub build is the build time, so every such page changed on every deploy.
+	eleventyConfig.addDateParsing(function (date) {
+		const file = this.page.inputPath;
+		if (!date && !/\d{4}-\d{2}-\d{2}/.test(file) && fs.existsSync(file)) return "git Last Modified";
+	});
 	// Performance optimizations
 	eleventyConfig.setQuietMode(!process.env.DEBUG?.includes("Benchmark"));
 
