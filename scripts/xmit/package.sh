@@ -9,5 +9,5 @@ python3 scripts/xmit/release.py
 node scripts/xmit/jcrt.mjs
 python3 scripts/xmit/fix-jcrt.py
 python3 scripts/xmit/prepare.py "$site"
-python3 scripts/xmit/route.py https://whitestone-oai-pmh.editor-jcrt.workers.dev "$site"
+python3 scripts/xmit/route.py https://oai.thewhitestonefoundation.org "$site"
 python3 -c 'import sys,tomllib; r=tomllib.load(open(sys.argv[1],"rb"))["redirects"]; assert len(r)>400, len(r); print(len(r), "redirects")' "$site/xmit.toml"
