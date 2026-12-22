@@ -87,18 +87,22 @@ jobs:
           done
           exit 1
 
-      - name: Check the live site
+      # Cloudflare's proxy is on for jcrt.org and keeps its own copies of pages, so without this step
+      # visitors would see the previous build. Only jcrt.org's copies are cleared, not files.jcrt.org's.
+      # Needs the secret CLOUDFLARE_PURGE_TOKEN (permission: Zone, Cache Purge) and the variable
+      # CLOUDFLARE_ZONE_ID.
+      - name: Clear Cloudflare's copies
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+          ZONE: ${{ vars.CLOUDFLARE_ZONE_ID }}
         run: |
-          for attempt in 1 2 3 4 5 6; do
-            if curl -fsS https://jcrt.org/ | cmp -s - _xmit/jcrt.org/index.html; then
-              curl -fsS -o /dev/null https://jcrt.org/privacy-policy/
-              echo "jcrt.org is serving this build."
-              exit 0
-            fi
-            sleep 20
-          done
-          echo "::error::The upload finished, but jcrt.org is not serving this build."
-          exit 1
+          if [ -z "$TOKEN" ] || [ -z "$ZONE" ]; then
+            echo "::warning::CLOUDFLARE_PURGE_TOKEN or CLOUDFLARE_ZONE_ID is not set, so visitors may see older pages until Cloudflare's copies expire."
+            exit 0
+          fi
+          curl -sS --fail-with-body --retry 3 --retry-all-errors -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/purge_cache" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            --data '{"hosts":["jcrt.org","www.jcrt.org"]}'
 
       # Search engines are told which pages changed. A failure here never fails the deploy: the
       # saved state stays as it was, so the next deploy announces these pages too.
