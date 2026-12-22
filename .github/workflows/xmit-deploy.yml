@@ -1,0 +1,59 @@
+name: Deploy to xmit
+
+# Builds jcrt.org and uploads it to xmit (team 886), which serves the live site.
+# Needs the repository secret XMIT_KEY, a key for that team.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-xmit
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci --no-audit --fund=false
+
+      - name: Build
+        env:
+          ELEVENTY_ENV: production
+          SITE_URL: https://jcrt.org
+        run: npm run build
+
+      - name: Package for xmit
+        run: bash scripts/xmit/package.sh
+
+      - name: Upload
+        env:
+          XMIT_KEY: ${{ secrets.XMIT_KEY }}
+        run: npx --yes @xmit.co/xmit@0.5.2-0 jcrt.org@886 _xmit/jcrt.org
+
+      - name: Check the live site
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS https://jcrt.org/ | cmp -s - _xmit/jcrt.org/index.html; then
+              curl -fsS -o /dev/null https://jcrt.org/privacy-policy/
+              echo "jcrt.org is serving this build."
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::The upload finished, but jcrt.org is not serving this build."
+          exit 1

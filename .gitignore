@@ -3,6 +3,7 @@
 .env
 .vscode/
 _site/
+_xmit/
 favicon.ico
 !src/public/favicon.ico
 jcrt-32x32.ico
