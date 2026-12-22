@@ -1218,6 +1218,10 @@ export default async function (eleventyConfig) {
 			return {
 				url: item?.url,
 				date: normalizedDate,
+				// Feed templates read the body after Eleventy renders the source page.
+				get content() {
+					return item.content ?? item.data.description ?? "";
+				},
 				data: {
 					...(item?.data || {}),
 					title: title.trim() ? stripMarkdown(title) : fallbackTitle,

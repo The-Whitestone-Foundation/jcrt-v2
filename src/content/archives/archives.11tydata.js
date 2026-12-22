@@ -76,7 +76,8 @@ export default {
       const issueMeta = readIssueMetadata(issue);
       if (Number.isFinite(issueMeta?.year) && issueMeta.year > 0) return `${issueMeta.year}-01-01`;
 
-      return data?.page?.date || null;
+      // Eleventy derives page.date from this value and supplies its own fallback.
+      return null;
     },
     season: (data) => {
       if (data?.season) return data.season;

@@ -23,6 +23,8 @@ policies:
     - { title: "Copyright & Licensing", url: "/copyright/" }
     - { title: "Digital Archiving", url: "/archiving/" }
     - { title: "Publication Fees", url: "/fees/" }
+    - { title: "Privacy", url: "/privacy-policy/" }
+    - { title: "Terms", url: "/terms-of-service/" }
 
 participate:
   label: "Participate"
