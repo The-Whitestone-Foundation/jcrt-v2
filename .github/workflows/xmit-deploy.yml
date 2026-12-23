@@ -94,7 +94,7 @@ jobs:
       - name: Clear Cloudflare's copies
         env:
           TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
-          ZONE: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
         run: |
           if [ -z "$TOKEN" ] || [ -z "$ZONE" ]; then
             echo "::warning::CLOUDFLARE_PURGE_TOKEN or CLOUDFLARE_ZONE_ID is not set, so visitors may see older pages until Cloudflare's copies expire."
