@@ -1,0 +1,135 @@
+{# Conference proposal form, posting to Formspree and read by the editorial dashboard.
+   No blank lines inside the form card: see submissions_form.njk. #}
+<div class="p-4 shadow-sm jcrt-contact-card jcrt-contact-card--measure jcrt-submit-form my-4">
+  <h2 class="serif fw-bold mb-2">Submit a proposal</h2>
+  <p class="text-secondary small mb-3">Fields marked <span class="text-danger">*</span> are required.</p>
+  <form
+    name="conference"
+    method="POST"
+    action="https://formspree.io/f/{{ metadata.formspree.conference_id }}"
+    enctype="multipart/form-data"
+    class="row g-2"
+    data-upload-guard
+  >
+    <input type="hidden" name="_subject" value="JCRT conference submission">
+    <input type="hidden" name="submission_id" id="conf-id" value="">
+    <input type="hidden" name="submission_type" value="Conference proposal">
+    {#- Formspree's honeypot: bots fill it, humans never see it. -#}
+    <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+    <div class="col-md-6">
+      <label for="conf-name" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>
+      <input type="text" id="conf-name" name="name" class="form-control" autocomplete="name" maxlength="300" required>
+    </div>
+    <div class="col-md-6">
+      <label for="conf-email" class="form-label">Email <span class="text-danger" aria-hidden="true">*</span></label>
+      <input type="email" id="conf-email" name="email" class="form-control" autocomplete="email" maxlength="254" required>
+    </div>
+    <div class="col-md-6">
+      <label for="conf-orcid" class="form-label">ORCID</label>
+      <input type="text" id="conf-orcid" name="orcid" class="form-control" autocomplete="off"
+        maxlength="19" placeholder="0000-0000-0000-0000"
+        pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9Xx]"
+        title="ORCID iD only, e.g. 0009-0004-6725-8425 (not the full https://orcid.org/ link)"
+        aria-describedby="conf-orcid-help">
+      <div id="conf-orcid-help" class="form-text">iD only, e.g. 0009-0004-6725-8425.</div>
+    </div>
+    <div class="col-md-6">
+      <label for="conf-affiliation" class="form-label">Affiliation <span class="text-danger" aria-hidden="true">*</span></label>
+      <input type="text" id="conf-affiliation" name="affiliation" class="form-control" autocomplete="organization" maxlength="250" aria-describedby="conf-affiliation-help" required>
+      <div id="conf-affiliation-help" class="form-text">Independent scholars can enter &ldquo;Independent&rdquo;.</div>
+    </div>
+    <div class="col-md-6">
+      <label for="conf-location" class="form-label">Location</label>
+      <input type="text" id="conf-location" name="location" class="form-control" maxlength="200" placeholder="City, country">
+    </div>
+    <div class="col-md-6">
+      <label for="conf-timezone" class="form-label">Time zone <span class="text-danger" aria-hidden="true">*</span></label>
+      <input type="text" id="conf-timezone" name="timezone" class="form-control" list="conf-timezones" maxlength="100" autocomplete="off" aria-describedby="conf-timezone-help" required>
+      <datalist id="conf-timezones"></datalist>
+      <div id="conf-timezone-help" class="form-text">Filled in from your device. Change it if it is wrong.</div>
+    </div>
+    <div class="col-12">
+      <label for="conf-title" class="form-label">Proposal title <span class="text-danger" aria-hidden="true">*</span></label>
+      <input type="text" id="conf-title" name="proposal_title" class="form-control" maxlength="300" required>
+    </div>
+    <div class="col-12">
+      <label for="conf-abstract" class="form-label">Abstract <span class="text-danger" aria-hidden="true">*</span></label>
+      <textarea id="conf-abstract" name="abstract" rows="10" class="form-control" data-max-words="500" aria-describedby="conf-abstract-count" required></textarea>
+      <div id="conf-abstract-count" class="form-text">500 words max.</div>
+    </div>
+    <div class="col-12">
+      <label for="conf-ai" class="form-label">AI Disclosure statement <span class="text-danger" aria-hidden="true">*</span></label>
+      <textarea id="conf-ai" name="ai_disclosure" rows="4" class="form-control" data-max-words="250" aria-describedby="conf-ai-help conf-ai-count" required></textarea>
+      <div id="conf-ai-help" class="form-text">Say which AI tools you used and how. If you used none, say so.</div>
+      <div id="conf-ai-count" class="form-text">250 words max.</div>
+    </div>
+    <div class="col-12">
+      <label for="conf-cv" class="form-label">CV <span class="text-danger" aria-hidden="true">*</span></label>
+      <input type="file" id="conf-cv" name="cv" class="form-control" accept=".doc,.docx,.fodt,.odf,.odt,.pdf,.rtf,.txt" aria-describedby="conf-cv-help" required>
+      <div id="conf-cv-help" class="form-text">DOC, DOCX, FODT, ODF, ODT, PDF, RTF, or TXT. 25&nbsp;MB max.</div>
+      <div class="js-upload-error alert alert-danger mt-2 mb-0 d-none" role="alert" aria-live="polite"></div>
+    </div>
+    <div class="col-12">
+      <div class="form-check">
+        <input class="form-check-input" type="checkbox" value="yes" id="conf-consent" name="consent" required>
+        <label class="form-check-label small" for="conf-consent">
+          I confirm that this proposal is my own work. I consent to JCRT storing the information and CV I
+          submit here, sharing them with its editors for review, and emailing me about my proposal and the
+          conference, as described in the <a href="/privacy-policy/">Privacy Policy</a>. <span class="text-danger" aria-hidden="true">*</span>
+        </label>
+      </div>
+    </div>
+    <div class="col-12 pt-1">
+      <button type="submit" class="btn btn-primary px-4 py-2 fw-bold text-uppercase" style="letter-spacing: 0.06em;">Submit</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    var form = document.querySelector('form[name="conference"]');
+    var zone = document.getElementById("conf-timezone");
+    try {
+      zone.value = zone.value || Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      Intl.supportedValuesOf("timeZone").forEach(function (name) {
+        document.getElementById("conf-timezones").appendChild(new Option(name, name));
+      });
+    } catch (e) {}
+
+    // Word caps: maxlength counts characters, so setCustomValidity blocks the submit instead.
+    form.querySelectorAll("[data-max-words]").forEach(function (box) {
+      var max = Number(box.dataset.maxWords);
+      var count = document.getElementById(box.id + "-count");
+      function check() {
+        var words = box.value.trim().split(/\s+/).filter(Boolean).length;
+        count.textContent = words + " / " + max + " words";
+        count.classList.toggle("text-danger", words > max);
+        box.setCustomValidity(words > max ? "Please keep this to " + max + " words or fewer." : "");
+      }
+      box.addEventListener("input", check);
+      check();
+    });
+
+    // The accept attribute is only a hint, so the file type is checked here too.
+    var cv = document.getElementById("conf-cv");
+    cv.addEventListener("change", function () {
+      var file = cv.files[0];
+      cv.setCustomValidity(!file ? "" :
+        !/\.(docx?|fodt|od[ft]|pdf|rtf|txt)$/i.test(file.name) ? "Choose a DOC, DOCX, FODT, ODF, ODT, PDF, RTF, or TXT file." :
+        file.size > 25 * 1024 * 1024 ? "Choose a file of 25 MB or less." : "");
+      cv.reportValidity();
+    });
+
+    // nanoID: 8 characters without the look-alikes 0/O and 1/I/L. It is made at submit time, so going
+    // back and sending a second proposal gets its own ID. The thank-you page reads it from sessionStorage.
+    form.addEventListener("submit", function () {
+      var alphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+      var id = Array.from(crypto.getRandomValues(new Uint32Array(8)), function (n) { return alphabet[n % alphabet.length]; }).join("");
+      document.getElementById("conf-id").value = id;
+      form.querySelector('input[name="_subject"]').value = "JCRT conference submission [" + id + "]";
+      try { sessionStorage.setItem("jcrtConferenceId", id); } catch (e) {}
+    });
+  })();
+</script>
+
+{% include "partials/upload_guard.njk" %}

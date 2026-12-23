@@ -299,6 +299,7 @@ content:
           - { name: contact_id, label: Contact, type: string }
           - { name: newsletter_id, label: Newsletter, type: string }
           - { name: revisions_id, label: Revisions, type: string, description: "While empty, /revisions/ shows the email fallback" }
+          - { name: conference_id, label: Conference, type: string }
       - name: submission_issues
         label: Submission Issues
         type: object

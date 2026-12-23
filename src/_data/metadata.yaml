@@ -15,6 +15,7 @@ formspree:
   contact_id: "mrpgbrjj"
   newsletter_id: "mnpqnlwy"
   revisions_id: "xwlbpjvr"
+  conference_id: "mzegkkjb"
 # Issues offered in the "Under consideration for" dropdown on /submissions/ and /revisions/.
 # `issue` is the value the tracker sorts on; `theme` is optional and shown in the label.
 # Remove an issue once its call closes; add a theme when its CFP opens.
