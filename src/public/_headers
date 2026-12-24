@@ -2,6 +2,12 @@
   Link: </standard.site/manifest.json>; rel="api-catalog"
   Link: </standard.site/documents.json>; rel="describedby"
   Link: </submissions/>; rel="service-doc"
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Pages: browsers check for a newer copy on every visit, so a deploy shows at once. Without this
+# header they guess a lifetime. Cloudflare keeps its own copies regardless (its cache rule ignores this).
+/*/
+  Cache-Control: public, max-age=0, must-revalidate
 
 /.well-known/traffic-advice
   Content-Type: application/trafficadvice+json

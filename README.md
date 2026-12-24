@@ -1,5 +1,10 @@
 # [JCRT](https://jcrt.org)
 
+[![Deploy to xmit](https://github.com/The-Whitestone-Foundation/jcrt-v2/actions/workflows/xmit-deploy.yml/badge.svg?branch=main)](https://github.com/The-Whitestone-Foundation/jcrt-v2/actions/workflows/xmit-deploy.yml)
+[![Dispatch Citation Regeneration](https://github.com/The-Whitestone-Foundation/jcrt-v2/actions/workflows/dispatch-citations.yml/badge.svg?branch=main)](https://github.com/The-Whitestone-Foundation/jcrt-v2/actions/workflows/dispatch-citations.yml)
+[![Publish Social Posts](https://github.com/The-Whitestone-Foundation/jcrt-v2/actions/workflows/publish-social.yml/badge.svg?branch=main)](https://github.com/The-Whitestone-Foundation/jcrt-v2/actions/workflows/publish-social.yml)
+[![Publish Standard.site Records](https://github.com/The-Whitestone-Foundation/jcrt-v2/actions/workflows/publish-standard-site.yml/badge.svg?branch=main)](https://github.com/The-Whitestone-Foundation/jcrt-v2/actions/workflows/publish-standard-site.yml)
+
 Developed by Adam DJ Brett
 
 ## Working locally
