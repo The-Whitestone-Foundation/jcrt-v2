@@ -14,7 +14,7 @@ layout: false
   <link href="{{ feedBaseUrl }}/feed/firehose.xml" rel="self"/>
   <link href="{{ feedBaseUrl }}"/>
   <updated>{{ ((items[0] and items[0].date) or page.date) | isoDate }}</updated>
-  <id>{{ feedBaseUrl }}/</id>
+  <id>{{ feedBaseUrl }}/feed/firehose.xml</id>
   <author>
     <name>Editorial Board of JCRT</name>
   </author>
@@ -24,12 +24,18 @@ layout: false
       {%- if loop.index0 < 100 %}
       {% set absoluteUrl %}{{ feedBaseUrl }}{{ post.url }}{% endset %}
       {% set entryHtml = (post.templateContent or post.content or post.data.description or "") | trim %}
+      {# PDF-only articles have no body: use the abstract, or else the byline and issue. #}
+      {% if not entryHtml and post.data.abstract %}
+        {% set entryHtml = post.data.abstract | md %}
+      {% elif not entryHtml and post.data.volume %}
+        {% set entryHtml %}<p>{% if post.data.author %}{{ post.data.author }}. {% endif %}{{ metadata.title }} {{ post.data.volume }}.{{ post.data.issue }}{% if post.data.year %} ({{ post.data.year }}){% endif %}.</p>{% endset %}
+      {% endif %}
       <entry>
         <title>{{ post.data.title | stripMd }}</title>
         <link href="{{ absoluteUrl }}"/>
         <updated>{{ post.date | isoDate }}</updated>
         <id>{{ absoluteUrl }}</id>
-        <content type="html"><![CDATA[{{ entryHtml | replace("]]>", "]]]]><![CDATA[>") | safe }}]]></content>
+        <content type="html"><![CDATA[{{ entryHtml | transformWithHtmlBase(feedBaseUrl, post.url) | replace("]]>", "]]]]><![CDATA[>") | safe }}]]></content>
       </entry>
       {%- endif %}
     {%- endif %}
