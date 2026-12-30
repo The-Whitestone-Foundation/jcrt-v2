@@ -11331,6 +11331,12 @@
       "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n4v47f75l52q",
       "lastPublished": "2026-12-17T18:27:19.734Z",
       "slug": "archives/25.3/durante/"
+    },
+    ".sequoia/content/blog-2026-12-29-audience-and-algorithms.md": {
+      "contentHash": "c4d8b4f8b06de9322a2d2e9d6f826b47306d990896f6e9d666aab2ce88092632",
+      "atUri": "at://did:plc:e24okfpxr7ctcbmruijop5gp/site.standard.document/3n5txco3lbl2y",
+      "lastPublished": "2026-12-30T00:52:13.126Z",
+      "slug": "blog/2026-12-29-audience-and-algorithms/"
     }
   },
   "publication": {
