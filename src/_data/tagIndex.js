@@ -12,7 +12,7 @@ const LEAN_BUILD = Boolean(process.env.LEAN_BUILD);
 // the cache stores each file's computed author slugs, so editing the slug function
 // alone leaves untouched files serving their old slugs. Only a local .cache
 // persists; the deploy workflow starts without one.
-const CACHE_VERSION = 6;
+const CACHE_VERSION = 7;
 
 const GLOBAL_TAG_EXCLUDED = new Set(["all", "posts", "authors", "nav", "theoryposts", "archives"]);
 const THEORY_TAG_EXCLUDED = new Set(["all", "posts", "theoryposts", "archives", "nav"]);

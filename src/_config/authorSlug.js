@@ -51,6 +51,7 @@ const CANONICAL_SLUGS = new Map([
 	// these the byline links to a page that does not exist, and the author's own
 	// page shows none of their work (which also hides their bio and ORCID).
 	["s-j-cowan", "sj-cowan"],
+	["jc-smith", "j-c-smith"],
 	["ben-stahlberg", "benjamin-stahlberg"],
 	["charles-winquist", "charles-e-winquist"],
 	["hent-de-vries", "hent-vries"],
