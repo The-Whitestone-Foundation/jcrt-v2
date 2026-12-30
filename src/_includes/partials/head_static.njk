@@ -103,6 +103,7 @@
    files.jcrt.org, so warm the connection before the first image request. #}
 <link rel="preconnect" href="{{ metadata.files_url }}" crossorigin>
 <link rel="dns-prefetch" href="{{ metadata.files_url }}">
+<link rel="preload" href="https://neatstats.net/view.js" as="script" crossorigin="anonymous">
 {# Prefetch same-origin pages on hover/touch-start so taps feel instant. href_matches is
    same-origin only, so nothing on files.jcrt.org is ever prefetched; the .pdf clause guards
    any same-origin PDF link. "moderate" keeps the 7,000-page site from being crawled. #}
@@ -142,3 +143,4 @@
   <link href="/css/font.css{{ versionedAssetSuffix }}" rel="stylesheet"/>
   <link href="/css/speedup.css{{ versionedAssetSuffix }}" rel="stylesheet"/>
 </noscript>
+<script defer src="https://neatstats.net/view.js" crossorigin="anonymous"></script>
