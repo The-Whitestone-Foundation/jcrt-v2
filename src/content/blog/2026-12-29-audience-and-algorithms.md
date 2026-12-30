@@ -9,7 +9,7 @@ tags:
   - religious-studies
   - digital-scholarship
   - public-scholarship
-author: Adam DJ Brett
+author: adam-dj-brett
 image: /images/audience-and-algorithms.webp
 thumbnail: /images/audience-and-algorithms_tn.webp
 toc: false
